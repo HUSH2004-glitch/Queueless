@@ -1,0 +1,11 @@
+# Versions below are the ones the tests were actually run with (Dec 2026).
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.9
+alembic==1.20.1
+pydantic-settings==2.16.4
+pytest==9.2.0
+httpx==0.29.0
+pwdlib[argon2]==0.4.2
+PyJWT==2.15.1

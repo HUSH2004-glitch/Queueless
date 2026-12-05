@@ -1,0 +1,35 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Python / FastAPI (Backend)
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Flutter / Dart (Mobile)
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/android/local.properties
+**/android/.gradle/
+
+# React / TypeScript (Business Dashboard)
+node_modules/
+dist/
+
+# IDEs & OS Junk
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local Scratchpad
+progress.md
+vscode-prompts.md

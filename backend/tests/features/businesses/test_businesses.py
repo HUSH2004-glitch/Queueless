@@ -1,0 +1,212 @@
+from uuid import uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import select
+
+from app.core.database import get_db
+from app.core.security import create_access_token
+from app.features.auth.models import UserRole
+from app.features.queues.models import Queue, QueueStatus
+from app.main import app
+from tests.helpers import make_user
+
+
+@pytest.fixture
+def client(db):
+    def override_get_db():
+        yield db
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as test_client:
+        yield test_client
+    app.dependency_overrides.pop(get_db, None)
+
+
+def authenticated_user(db, role=UserRole.BUSINESS_OWNER):
+    user = make_user(db, role=role)
+    token = create_access_token(user.id)
+    return user, {"Authorization": f"Bearer {token}"}
+
+
+def create_business(client, headers, **overrides):
+    payload = {
+        "name": "Central Barber",
+        "category": "BARBER",
+        "latitude": 0,
+        "longitude": 1,
+    }
+    payload.update(overrides)
+    return client.post("/api/v1/businesses", headers=headers, json=payload)
+
+
+def test_owner_creates_business_with_closed_queue(client, db):
+    owner, headers = authenticated_user(db)
+
+    response = create_business(client, headers)
+
+    assert response.status_code == 201
+    business_id = response.json()["id"]
+    queue = db.scalar(select(Queue).where(Queue.business_id == business_id))
+    assert queue is not None
+    assert queue.status == QueueStatus.CLOSED
+    assert response.json()["queue_status"] == "CLOSED"
+    assert response.json()["owner_id"] == str(owner.id)
+
+
+def test_customer_cannot_create_business(client, db):
+    _, headers = authenticated_user(db, UserRole.CUSTOMER)
+
+    response = create_business(client, headers)
+
+    assert response.status_code == 403
+
+
+def test_owner_can_create_only_one_business(client, db):
+    _, headers = authenticated_user(db)
+    assert create_business(client, headers).status_code == 201
+
+    duplicate = create_business(client, headers, name="Second Business")
+
+    assert duplicate.status_code == 409
+
+
+def test_other_owner_cannot_edit_business_or_its_service(client, db):
+    _, owner_a_headers = authenticated_user(db)
+    _, owner_b_headers = authenticated_user(db)
+    business = create_business(client, owner_a_headers)
+    business_id = business.json()["id"]
+    service = client.post(
+        f"/api/v1/businesses/{business_id}/services",
+        headers=owner_a_headers,
+        json={"name": "Haircut", "expected_duration_min": 25},
+    )
+    service_id = service.json()["id"]
+
+    business_update = client.patch(
+        f"/api/v1/businesses/{business_id}",
+        headers=owner_b_headers,
+        json={"name": "Not My Business"},
+    )
+    service_update = client.patch(
+        f"/api/v1/services/{service_id}",
+        headers=owner_b_headers,
+        json={"name": "Not My Service"},
+    )
+
+    assert service.status_code == 201
+    assert business_update.status_code == 403
+    assert service_update.status_code == 403
+
+
+@pytest.mark.parametrize("duration", [0, -1])
+def test_nonpositive_service_duration_is_rejected(client, db, duration):
+    _, headers = authenticated_user(db)
+    business_id = create_business(client, headers).json()["id"]
+
+    create_response = client.post(
+        f"/api/v1/businesses/{business_id}/services",
+        headers=headers,
+        json={"name": "Invalid Duration", "expected_duration_min": duration},
+    )
+    valid_service = client.post(
+        f"/api/v1/businesses/{business_id}/services",
+        headers=headers,
+        json={"name": "Valid Service", "expected_duration_min": 20},
+    )
+    update_response = client.patch(
+        f"/api/v1/services/{valid_service.json()['id']}",
+        headers=headers,
+        json={"expected_duration_min": duration},
+    )
+
+    assert create_response.status_code == 422
+    assert valid_service.status_code == 201
+    assert update_response.status_code == 422
+
+
+def test_public_search_filters_name_category_and_includes_distance(client, db):
+    _, first_owner_headers = authenticated_user(db)
+    _, second_owner_headers = authenticated_user(db)
+    create_business(client, first_owner_headers)
+    create_business(
+        client,
+        second_owner_headers,
+        name="Central Clinic",
+        category="CLINIC",
+        latitude=None,
+        longitude=None,
+    )
+
+    by_name = client.get("/api/v1/businesses", params={"q": "central"})
+    by_category = client.get(
+        "/api/v1/businesses",
+        params={"category": "BARBER", "lat": 0, "lng": 0},
+    )
+
+    assert by_name.status_code == 200
+    assert {business["name"] for business in by_name.json()} == {
+        "Central Barber",
+        "Central Clinic",
+    }
+    assert by_category.status_code == 200
+    barber = by_category.json()[0]
+    assert barber["category"] == "BARBER"
+    assert barber["distance_km"] == pytest.approx(111.195, abs=0.01)
+    assert barber["queue_status"] == "CLOSED"
+
+
+def test_public_service_list_hides_deactivated_services(client, db):
+    _, headers = authenticated_user(db)
+    business_id = create_business(client, headers).json()["id"]
+    service = client.post(
+        f"/api/v1/businesses/{business_id}/services",
+        headers=headers,
+        json={"name": "Consultation", "expected_duration_min": 30},
+    )
+
+    deactivated = client.patch(
+        f"/api/v1/services/{service.json()['id']}",
+        headers=headers,
+        json={"is_active": False},
+    )
+    public_list = client.get(f"/api/v1/businesses/{business_id}/services")
+
+    assert deactivated.status_code == 200
+    assert deactivated.json()["is_active"] is False
+    assert public_list.status_code == 200
+    assert public_list.json() == []
+
+
+def test_public_lists_hide_inactive_businesses_and_unknown_details_are_404(
+    client, db
+):
+    _, headers = authenticated_user(db)
+    business = create_business(client, headers)
+    business_id = business.json()["id"]
+    assert client.patch(
+        f"/api/v1/businesses/{business_id}",
+        headers=headers,
+        json={"is_active": False},
+    ).status_code == 200
+
+    public_list = client.get("/api/v1/businesses")
+    unknown_business = client.get(
+        f"/api/v1/businesses/{business.json()['id']}"
+    )
+    unknown_owned_business = client.patch(
+        f"/api/v1/businesses/{uuid4()}",
+        headers=headers,
+        json={"name": "Missing"},
+    )
+    unknown_service = client.patch(
+        f"/api/v1/services/{uuid4()}",
+        headers=headers,
+        json={"is_active": False},
+    )
+
+    assert public_list.status_code == 200
+    assert all(item["id"] != business_id for item in public_list.json())
+    assert unknown_business.status_code == 404
+    assert unknown_owned_business.status_code == 404
+    assert unknown_service.status_code == 404
