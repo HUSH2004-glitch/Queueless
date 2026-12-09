@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.features.auth.models import User, UserRole
 from app.features.businesses.models import Business, Service
+from app.features.prediction.service import estimate_ticket_etas
 from app.features.queues.models import (
     ACTIVE_TICKET_STATUSES,
     Queue,
@@ -22,6 +23,7 @@ from app.features.queues.models import (
 )
 from app.features.queues.schemas import (
     QueueDashboard,
+    PublicQueueSnapshot,
     QueueStateRead,
     TicketRead,
     WalkInRequest,
@@ -178,6 +180,7 @@ def _ticket_views(db: Session, tickets: list[Ticket]) -> dict[UUID, TicketRead]:
         sequences.sort()
 
     responses: dict[UUID, TicketRead] = {}
+    etas = estimate_ticket_etas(db, tickets)
     for ticket in tickets:
         is_active = ticket.status in ACTIVE_TICKET_STATUSES
         ahead = (
@@ -192,6 +195,7 @@ def _ticket_views(db: Session, tickets: list[Ticket]) -> dict[UUID, TicketRead]:
             update={
                 "ahead": ahead,
                 "position": ahead + 1 if is_active else None,
+                "eta": etas[ticket.id],
             }
         )
     return responses
@@ -738,3 +742,27 @@ def get_queue_dashboard(db: Session, queue: Queue) -> QueueDashboard:
         ),
         total_count=len(tickets),
     )
+
+
+def get_public_queue_snapshot(
+    db: Session,
+    queue_id: UUID,
+) -> PublicQueueSnapshot:
+    """Build the minimal queue state safe for authenticated public subscribers."""
+    queue = db.get(Queue, queue_id)
+    if queue is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Queue not found",
+        )
+    dashboard = get_queue_dashboard(db, queue)
+    return {
+        "status": dashboard.status.value,
+        "now_serving": (
+            dashboard.now_serving.sequence_no
+            if dashboard.now_serving is not None
+            else None
+        ),
+        "waiting_count": dashboard.waiting_count,
+        "version": dashboard.version,
+    }

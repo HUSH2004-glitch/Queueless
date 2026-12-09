@@ -1,5 +1,6 @@
 # Versions below are the ones the tests were actually run with (Dec 2026).
 fastapi==0.165.2
+anyio==4.16.0
 uvicorn[standard]==0.55.0
 SQLAlchemy==2.1.10
 psycopg[binary]==3.3.9

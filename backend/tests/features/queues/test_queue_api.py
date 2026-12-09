@@ -356,7 +356,8 @@ def test_queue_controls_require_owning_business_owner(client, db):
 
 
 def test_ticket_reads_include_me_and_owner_queue_snapshot(client, db):
-    _, service, queue, _, owner = open_queue_fixture(db)
+    # These customer tickets are simulated test data for the response contract.
+    business, service, queue, _, owner = open_queue_fixture(db)
     customer = make_user(db, role=UserRole.CUSTOMER)
     joined = client.post(
         f"/api/v1/queues/{queue.id}/join",
@@ -364,6 +365,12 @@ def test_ticket_reads_include_me_and_owner_queue_snapshot(client, db):
         json={"service_id": str(service.id)},
     )
     ticket_id = joined.json()["id"]
+    second_customer = make_user(db, role=UserRole.CUSTOMER)
+    second_joined = client.post(
+        f"/api/v1/queues/{queue.id}/join",
+        headers=headers_for(second_customer),
+        json={"service_id": str(service.id)},
+    )
     my_tickets = client.get(
         "/api/v1/tickets/me",
         headers=headers_for(customer),
@@ -373,7 +380,7 @@ def test_ticket_reads_include_me_and_owner_queue_snapshot(client, db):
         headers=headers_for(customer),
     )
     dashboard = client.get(
-        f"/api/v1/businesses/{queue.business_id}/queue",
+        f"/api/v1/businesses/{business.id}/queue",
         headers=headers_for(owner),
     )
     another_customer = make_user(db, role=UserRole.CUSTOMER)
@@ -385,10 +392,17 @@ def test_ticket_reads_include_me_and_owner_queue_snapshot(client, db):
     assert my_tickets.status_code == 200
     assert len(my_tickets.json()) == 1
     assert my_tickets.json()[0]["position"] == 1
+    assert my_tickets.json()[0]["eta"]["estimate_min"] == 0
     assert own_ticket.status_code == 200
+    assert second_joined.status_code == 201
+    assert second_joined.json()["eta"]["estimate_min"] == 25
+    assert second_joined.json()["eta"]["min_min"] == 18.75
+    assert second_joined.json()["eta"]["max_min"] == 31.25
+    assert second_joined.json()["eta"]["confidence"] == "low"
     assert dashboard.status_code == 200
-    assert dashboard.json()["waiting_count"] == 1
+    assert dashboard.json()["waiting_count"] == 2
     assert dashboard.json()["tickets"][0]["id"] == ticket_id
+    assert dashboard.json()["tickets"][1]["eta"]["estimate_min"] == 25
     assert forbidden_ticket.status_code == 403
 
 

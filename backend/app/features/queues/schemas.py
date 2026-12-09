@@ -1,10 +1,21 @@
 """Request and response models for queue operations and tickets."""
 from datetime import datetime
+from typing import TypedDict
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.features.prediction.schemas import EtaEstimate
 from app.features.queues.models import QueueStatus, TicketStatus
+
+
+class PublicQueueSnapshot(TypedDict):
+    """Queue fields safe to send to every authenticated WebSocket client."""
+
+    status: str
+    now_serving: int | None
+    waiting_count: int
+    version: int
 
 
 class JoinRequest(BaseModel):
@@ -48,6 +59,7 @@ class TicketRead(BaseModel):
     completed_at: datetime | None
     ahead: int = 0
     position: int | None = None
+    eta: EtaEstimate | None = None
 
 
 class QueueStateRead(BaseModel):

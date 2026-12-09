@@ -24,6 +24,7 @@ from app.features.queues.service import (
     complete_ticket,
     create_walk_in,
     get_queue_dashboard,
+    get_public_queue_snapshot,
     get_ticket_for_user,
     join_queue,
     list_customer_tickets,
@@ -33,8 +34,18 @@ from app.features.queues.service import (
     resume_queue,
     serve_ticket,
 )
+from app.features.realtime.publisher import publish_queue_event
 
 router = APIRouter(tags=["queues", "tickets"])
+
+
+def _publish_queue_update(
+    db: Session,
+    queue_id: UUID,
+    event_type: str,
+) -> None:
+    snapshot = get_public_queue_snapshot(db, queue_id)
+    publish_queue_event(queue_id, event_type, snapshot)
 
 
 @router.post("/queues/{queue_id}/open", response_model=QueueStateRead)
@@ -44,7 +55,9 @@ def post_open_queue(
     db: Session = Depends(get_db),
 ) -> QueueStateRead:
     """Open a closed queue and create a fresh queue session."""
-    return open_queue(db, queue.id, owner.id)
+    result = open_queue(db, queue.id, owner.id)
+    _publish_queue_update(db, queue.id, "opened")
+    return result
 
 
 @router.post("/queues/{queue_id}/pause", response_model=QueueStateRead)
@@ -54,7 +67,9 @@ def post_pause_queue(
     db: Session = Depends(get_db),
 ) -> QueueStateRead:
     """Pause an open queue."""
-    return pause_queue(db, queue.id, owner.id)
+    result = pause_queue(db, queue.id, owner.id)
+    _publish_queue_update(db, queue.id, "paused")
+    return result
 
 
 @router.post("/queues/{queue_id}/resume", response_model=QueueStateRead)
@@ -64,7 +79,9 @@ def post_resume_queue(
     db: Session = Depends(get_db),
 ) -> QueueStateRead:
     """Resume a paused queue."""
-    return resume_queue(db, queue.id, owner.id)
+    result = resume_queue(db, queue.id, owner.id)
+    _publish_queue_update(db, queue.id, "resumed")
+    return result
 
 
 @router.post("/queues/{queue_id}/close", response_model=QueueStateRead)
@@ -74,7 +91,9 @@ def post_close_queue(
     db: Session = Depends(get_db),
 ) -> QueueStateRead:
     """Close the current session and expire waiting or called tickets."""
-    return close_queue(db, queue.id, owner.id)
+    result = close_queue(db, queue.id, owner.id)
+    _publish_queue_update(db, queue.id, "closed")
+    return result
 
 
 @router.post(
@@ -89,7 +108,9 @@ def post_join_queue(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Join an open queue as the authenticated customer."""
-    return join_queue(db, queue_id, request.service_id, customer)
+    result = join_queue(db, queue_id, request.service_id, customer)
+    _publish_queue_update(db, result.queue_id, "joined")
+    return result
 
 
 @router.post(
@@ -104,7 +125,9 @@ def post_walk_in(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Add a named walk-in ticket to an open queue."""
-    return create_walk_in(db, queue.id, request, owner)
+    result = create_walk_in(db, queue.id, request, owner)
+    _publish_queue_update(db, result.queue_id, "walk_in")
+    return result
 
 
 @router.post("/queues/{queue_id}/call-next", response_model=TicketRead)
@@ -114,7 +137,9 @@ def post_call_next(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Call the lowest-sequence waiting ticket when no ticket is active at the counter."""
-    return call_next(db, queue.id, owner.id)
+    result = call_next(db, queue.id, owner.id)
+    _publish_queue_update(db, result.queue_id, "called")
+    return result
 
 
 @router.post("/tickets/{ticket_id}/serve", response_model=TicketRead)
@@ -124,7 +149,9 @@ def post_serve_ticket(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Start serving a called ticket; only its business owner may do so."""
-    return serve_ticket(db, ticket_id, owner)
+    result = serve_ticket(db, ticket_id, owner)
+    _publish_queue_update(db, result.queue_id, "serving")
+    return result
 
 
 @router.post("/tickets/{ticket_id}/complete", response_model=TicketRead)
@@ -134,7 +161,9 @@ def post_complete_ticket(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Complete a serving ticket and record its service duration."""
-    return complete_ticket(db, ticket_id, owner)
+    result = complete_ticket(db, ticket_id, owner)
+    _publish_queue_update(db, result.queue_id, "completed")
+    return result
 
 
 @router.post("/tickets/{ticket_id}/no-show", response_model=TicketRead)
@@ -144,7 +173,9 @@ def post_no_show_ticket(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Mark a called ticket as a no-show."""
-    return no_show_ticket(db, ticket_id, owner)
+    result = no_show_ticket(db, ticket_id, owner)
+    _publish_queue_update(db, result.queue_id, "no_show")
+    return result
 
 
 @router.post("/tickets/{ticket_id}/cancel", response_model=TicketRead)
@@ -154,7 +185,9 @@ def post_cancel_ticket(
     db: Session = Depends(get_db),
 ) -> TicketRead:
     """Cancel a waiting/called ticket as its customer or business owner."""
-    return cancel_ticket(db, ticket_id, actor)
+    result = cancel_ticket(db, ticket_id, actor)
+    _publish_queue_update(db, result.queue_id, "cancelled")
+    return result
 
 
 @router.get("/tickets/me", response_model=list[TicketRead])
