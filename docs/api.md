@@ -1,4 +1,4 @@
-# API (base /api/v1 from the auth phase; JSON; Bearer JWT)
+# API (REST base /api/v1; JSON; Bearer JWT)
 
 ## Implemented
 - GET /health – API + DB check (tested)
@@ -20,13 +20,23 @@
 - POST /tickets/{ticket_id}/serve|complete|no-show|cancel – ticket lifecycle operations
 - GET /tickets/me; GET /tickets/{ticket_id}
 - GET /businesses/{business_id}/queue – owner dashboard with current/recent session tickets and counts
+- Ticket responses and dashboard ticket entries include an `eta` estimate
+- WS /ws/queues/{queue_id}?token={access_token} – authenticated live queue snapshot and updates
 
-All routes are mounted under `/api/v1`. Registration rejects passwords shorter
-than eight characters or without both a letter and a number. ADMIN and STAFF
+REST routes are mounted under `/api/v1`; the WebSocket route is mounted at the
+root path shown above. Registration rejects passwords shorter than eight
+characters or without both a letter and a number. ADMIN and STAFF
 accounts cannot be self-registered. User responses never include password hashes.
 Use Swagger's **Authorize** button with the login response's access token to call
 the protected profile routes. Tokens are signed with the configured JWT secret
 and expire after `ACCESS_TOKEN_MINUTES`.
+
+## CORS
+The API reads comma-separated origins from `CORS_ORIGINS`. The development
+default is `http://localhost:*,http://127.0.0.1:*`; the wildcard is supported
+only for numeric ports. Configure exact deployed HTTPS origins in production.
+The middleware permits credentials, application methods, and headers so the
+Flutter web client can send JSON and Bearer authorization headers.
 
 Authentication lifecycle: registration validates the public request and hashes the
 password with Argon2 before storing the user row. Login normalizes the email,
@@ -44,9 +54,6 @@ use the Haversine formula. Service durations use `expected_duration_min` and mus
 be greater than zero. Deactivate services with `is_active: false`; services are
 never deleted, and inactive services are omitted from the public list.
 
-## v1 planned (in build order)
-- ETA: planned for the prediction phase
-- WebSocket: /ws/queues/{id}
 ## v2: refresh tokens, notifications, devices (FCM), analytics, feedback, password reset.
 
 Queue operations require the queue's BUSINESS_OWNER. STAFF management remains
@@ -61,6 +68,55 @@ derived from active tickets with smaller sequence numbers; they are never stored
 Queue close expires WAITING and CALLED tickets and closes the session. A ticket
 already SERVING can still be completed; the queue cannot reopen until it is.
 `call-next` returns 409 while another ticket is CALLED or SERVING.
+
+## ETA estimates
+For each active ticket, `eta` estimates minutes until service starts. Example
+(simulated response):
+```json
+{
+  "estimate_min": 41.0,
+  "min_min": 36.0,
+  "max_min": 46.0,
+  "confidence": "medium",
+  "updated_at": "2026-12-06T12:00:00Z"
+}
+```
+Expected service durations use EWMA over up to 50 recent completed
+`service_records`; if there are none, the service's `expected_duration_min` is
+used. The default EWMA alpha is 0.3 (`EWMA_ALPHA` setting). A serving ticket's
+elapsed time is subtracted from its expected duration. Each duration range is
+estimated as ±25% with fewer than five samples, otherwise ± one sample standard
+deviation; per-ticket bounds are summed conservatively. Confidence is low below
+5 samples, medium for 5–20, and high above 20, using the least-supported
+service estimate in the ticket's queue-ahead calculation. CALLED/SERVING
+tickets have zero ETA to start service; terminal tickets have `eta: null`.
+
+## WebSocket delivery
+HTTP polling repeatedly requests REST endpoints and returns only when each
+request completes. A WebSocket remains open: after validating the query-string
+JWT and confirming the account is active, the server sends a public snapshot,
+then pushes updates after queue mutations commit. Any active authenticated user
+may subscribe; event snapshots never include customer ids, names, or ticket
+details.
+
+Each message has this shape:
+```json
+{
+  "event_id": "UUID",
+  "queue_version": 12,
+  "type": "called",
+  "snapshot": {
+    "status": "OPEN",
+    "now_serving": 7,
+    "waiting_count": 3,
+    "version": 12
+  }
+}
+```
+The initial message uses `type: "snapshot"`. Update types include `opened`,
+`paused`, `resumed`, `closed`, `joined`, `walk_in`, `called`, `serving`,
+`completed`, `no_show`, and `cancelled`. Clients can ignore versions they
+already applied; after reconnect they should refresh the relevant REST data.
 
 Auth errors: 401 for missing/invalid credentials, 403 for disallowed roles, 409
 for an existing email or invalid queue/ticket state, and 422 for invalid request

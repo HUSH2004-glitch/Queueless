@@ -1,5 +1,5 @@
 # QueueLess – plan.md (living handover document)
-Last updated: 2026-12-06, after the queue-engine backend phase.
+Last updated: 2026-12-06, after the P6 Flutter foundation and auth phase.
 
 ## 1. Overview & goals
 Virtual waiting room: customers join queues remotely, businesses run them from a phone. Working product, bilingual (English/Urdu), accessible, honest ETA range, real-time updates. Total cost: 0.
@@ -19,13 +19,18 @@ CUSTOMER, BUSINESS_OWNER, STAFF, ADMIN (seeded manually).
 - Auth: registration/login, Argon2 password hashing, JWT bearer authentication, DB-backed roles, and current-user profile endpoints
 - Businesses/services: owner-only creation and updates, public active-business search/detail, Haversine distance, service deactivation, and automatic CLOSED queue creation
 - Queue engine: ticket state machine, row-locked queue/session mutations, ticket lifecycle, derived positions, queue dashboard, event/version tracking, and 50-way sequence allocation
-- 105 backend tests passed on Windows against the real `queueless_test` PostgreSQL database; the existing Starlette/httpx deprecation warning remains
+- Real-time: JWT-authenticated `/ws/queues/{queue_id}`, public initial snapshots, versioned post-commit queue events, per-queue in-process rooms, and disconnect cleanup
+- Prediction: pure EWMA/range helpers, recent service-record duration estimates, cold-start defaults, remaining-serving-time ETA, confidence, and nested ticket/dashboard response fields
+- CORS: configurable exact origins plus numeric-port wildcards for local `localhost` and `127.0.0.1`
+- Flutter foundation/auth: Dio client and bearer interceptor, native/web token storage, Riverpod auth and language providers, role-based GoRouter redirects, English/Urdu screens, RTL and bundled Noto Naskh Arabic
+- 129 backend tests passed on Windows against the real `queueless_test` PostgreSQL database; the existing Starlette/httpx deprecation warning remains
+- 4 Flutter widget tests passed; `flutter analyze` reported no issues; Flutter web build succeeded
 
 ## 5. In progress
-Owner manually verifies auth, business/service, and queue workflows from `/docs` and confirms the rows in pgAdmin.
+Owner manually verifies Chrome registration/login, language persistence, and the P5 backend flows; database checks use pgAdmin.
 
 ## 6. Not implemented
-WebSocket, ETA, Flutter app (all), notifications, analytics, deployment, Redis/Celery/Docker/FCM.
+Flutter customer discovery/ticketing and owner business/queue features, in-app notifications, analytics, deployment, Redis/Celery/Docker/FCM.
 
 ## 7. Known bugs / issues
 None known. Warning in tests: Starlette says "install httpx2" (harmless deprecation).
@@ -34,20 +39,20 @@ None known. Warning in tests: Starlette says "install httpx2" (harmless deprecat
 See docs/decisions.md (D-001…D-021). Approved: walk-in tickets, queue_sessions, bilingual UI, phased Redis/Celery/Docker.
 
 ## 9. Dependencies
-Pinned in backend/requirements.txt (fastapi 0.165.2, SQLAlchemy 2.1.10, psycopg 3.3.9, alembic 1.20.1, …). Auth libs (PyJWT, pwdlib[argon2]) added in Phase 3. Flutter packages chosen in Flutter phase.
+Pinned in backend/requirements.txt (fastapi 0.165.2, anyio 4.16.0, SQLAlchemy 2.1.10, psycopg 3.3.9, alembic 1.20.1, …). Prediction alpha is `EWMA_ALPHA` (default 0.3). Auth libs (PyJWT, pwdlib[argon2]) added in Phase 3. Flutter uses go_router 18.1.5, flutter_riverpod 3.5.0, dio 5.11.1, flutter_secure_storage 11.2.0, shared_preferences 2.5.6, web_socket_channel 3.0.3, and intl 0.20.3, resolved with Flutter 3.47.4 / Dart 3.13.3.
 
 ## 10. Environment
-backend/.env (never committed): DATABASE_URL, JWT_SECRET, ENV. Test DB: TEST_DATABASE_URL (db name must end `_test`).
+backend/.env (never committed): DATABASE_URL, JWT_SECRET, ENV, CORS_ORIGINS. Test DB: TEST_DATABASE_URL (db name must end `_test`).
 
 ## 11. How to run
 docs/dev-guide.md Part 1–4.
 
 ## 12. Current phase
-Phase 4 queue engine implemented and tested. No migration was needed; head remains 0001.
+P6 Flutter foundation and authentication implemented and tested; backend CORS configured. No migration was needed; head remains 0001.
 
 ## 13. EXACT NEXT TASK
-1. Owner manually verifies queue open/join/call/serve/complete/close via `/docs`; confirm ticket, event, and service-record rows in pgAdmin.
-2. Then implement the backend WebSocket real-time feature.
+1. Owner manually verifies web registration/login, role routing, Urdu/RTL language persistence, and P5 API flows; inspect `users.language` and queue/service rows in pgAdmin.
+2. Then implement P7 Flutter customer discovery, business detail, queue join, ticket view, and ticket history.
 
 ## 14. Notes
 - UTC in DB; UI shows Asia/Karachi.

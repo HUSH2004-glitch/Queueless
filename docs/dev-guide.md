@@ -41,8 +41,27 @@ python -m pytest -q
 ```
 If the password contains reserved URL characters, URL-encode them in this test
 connection string too (for example, `@` as `%40`).
-Expected after the queue-engine phase: `105 passed` (one existing Starlette/httpx `TestClient` deprecation warning may appear).
+Expected after the P6 CORS changes: `129 passed` (one existing Starlette/httpx `TestClient` deprecation warning may appear).
 Common errors: `password authentication failed` → wrong password in URL; `database "queueless_test" does not exist` → create it in pgAdmin; `connection refused` → PostgreSQL service not running (Services app → postgresql-x64-xx → Start); `No module named app` → you are not inside the `backend` folder.
+
+## Verify the Flutter auth app
+Keep the backend running in its own PowerShell window. By default, CORS permits
+Flutter's local Chrome origin. For a deployed web client, set
+`CORS_ORIGINS` in `backend/.env` to comma-separated exact origins, for example
+`https://app.example.com`; do not use a broad wildcard in production.
+
+In another PowerShell window:
+```powershell
+Set-Location path\to\queueless\mobile
+flutter pub get
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
+In the app, register either a Customer or Business owner, sign in, and confirm
+the matching placeholder home opens. While signed in, switch to Urdu and back;
+the layout direction should change and `PATCH /users/me` saves the preference.
+Confirm the user's `language` value in pgAdmin. Reloading the app should restore
+the session by calling `GET /users/me`. Web token storage uses browser
+preferences; use HTTPS in deployment and treat browser tokens accordingly.
 
 ## Verify the business and service API
 After starting the backend, open `http://127.0.0.1:8000/docs`. Log in with a
@@ -62,6 +81,40 @@ as the owner. Check `GET /api/v1/tickets/me`, the owner queue dashboard, and the
 `position` and `ahead` are calculated in responses and are not database columns.
 The concurrency test commits setup data so 50 worker connections can see it,
 then deletes only those test rows in cleanup.
+
+After two customers join, inspect the second join response and the owner queue
+dashboard. With no completed history and a 25-minute configured service
+duration, the second ticket should show a 25-minute estimate, 18.75–31.25 range,
+and low confidence. Complete tickets to add measured history, then observe the
+estimate update from the service records.
+
+## Verify real-time queue updates
+Swagger does not provide a WebSocket client. Keep the server running, log in
+through `/docs`, and copy the owner's `access_token` and queue id. In a second
+PowerShell terminal, set those values and connect:
+
+```powershell
+$accessToken = "PASTE_ACCESS_TOKEN"
+$queueId = "PASTE_QUEUE_UUID"
+$socket = [System.Net.WebSockets.ClientWebSocket]::new()
+$uri = [Uri]::new("ws://127.0.0.1:8000/ws/queues/$queueId`?token=$accessToken")
+$socket.ConnectAsync($uri, [Threading.CancellationToken]::None).GetAwaiter().GetResult()
+$buffer = New-Object byte[] 4096
+$segment = [ArraySegment[byte]]::new($buffer)
+
+foreach ($messageNumber in 1..2) {
+    $result = $socket.ReceiveAsync($segment, [Threading.CancellationToken]::None).GetAwaiter().GetResult()
+    [System.Text.Encoding]::UTF8.GetString($buffer, 0, $result.Count)
+}
+$socket.Dispose()
+```
+
+The first message is a public `snapshot`. While the command waits for the
+second message, call `POST /api/v1/queues/{queue_id}/call-next` in Swagger. The
+second message should have `type: "called"` and a higher `queue_version`.
+Snapshots contain queue status, now-serving number, waiting count, and version,
+not customer details. An invalid token should be rejected before the WebSocket
+is accepted; automated tests cover that and queue-room isolation.
 
 # PART 5 – Working with the AI agent (every phase)
 **Setup once:** keep `plan.md` and `docs/` in the repo. Tell the agent in every new session:
@@ -83,15 +136,16 @@ then deletes only those test rows in cleanup.
 | # | Say to the AI | You verify |
 |---|---|---|
 | 1 | Phase 3: auth + business + services API with tests | register/login in /docs; token works; customer cannot create service |
-| 2 | Phase 4: queue engine (open/pause/join/call next/complete/skip/cancel/walk-in) + 50-concurrent-join test | pgAdmin shows tickets 1..N, no duplicates |
-| 3 | Flutter foundation: theme, gen-l10n EN/UR, go_router, Riverpod, Dio, secure storage, login/register, role-based home | app runs in Chrome (`flutter run -d chrome`) |
-| 4 | Flutter customer: discover, business detail, join, ticket screen | join from Chrome, see in pgAdmin |
-| 5 | Flutter business: dashboard, queue controls, walk-in, services | run two Chrome windows: owner + customer |
-| 6 | WebSocket (backend + Flutter) | owner taps Call next → customer screen updates without refresh |
-| 7 | ETA (EWMA, range) + in-app notifications | ticket shows "Approx. 20–30 min" |
-| 8 | Deployment + APK (Part 6) | works on Pixel 6 |
+| 2 | Queue engine (open/pause/join/call next/complete/skip/cancel/walk-in) + 50-concurrent-join test | pgAdmin shows tickets 1..N, no duplicates |
+| 3 | P4: backend WebSocket room manager, JWT validation, snapshots, post-commit events | PowerShell client receives a `called` event |
+| 4 | P5: ETA prediction using EWMA, range, and confidence | hand-calculated tests; ticket returns an estimate range |
+| 5 | P6: Flutter foundation/auth (theme, EN/UR, router, Riverpod, Dio, secure storage) | app runs in Chrome (`flutter run -d chrome`) |
+| 6 | P7: Flutter customer discovery, business detail, join, and ticket screen | join from Chrome, see in pgAdmin |
+| 7 | P8: Flutter business dashboard, queue controls, walk-in, and services | run two Chrome windows: owner + customer |
+| 8 | P9: Flutter WebSocket integration | owner taps Call next → customer screen updates without refresh |
 | 9 | Accessibility mode + Urdu polish + basic stats | text scale 2.0 usable |
-| 10 (v2) | Docker Compose → Redis → Celery → FCM, one at a time | |
+| 10 | Deployment + APK (Part 6) | works on Pixel 6 |
+| 11 (v2) | Docker Compose → Redis → Celery → FCM, one at a time | |
 
 # PART 6 – Deploy and APK
 Suggested free setup (verify each service's current free terms first):

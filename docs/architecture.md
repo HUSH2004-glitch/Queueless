@@ -77,13 +77,111 @@ The v1 counter is owner-operated; STAFF endpoints are deferred until a
 business-staff migration exists.
 
 ## 5. Real-time
-`/ws/queues/{id}`: after a commit the service publishes `{event_id, queue_version, type, snapshot}`; connected clients update the UI. Clients ignore events whose version ≤ the one they have; on reconnect they refetch via HTTP.
+HTTP polling asks a REST endpoint for data on a timer; WebSockets keep one
+connection open so the server can push state changes immediately. A client
+connects to `/ws/queues/{queue_id}?token=...`. The server validates the JWT and
+reloads the active user before accepting the socket, joins the room keyed by
+queue id, and sends a public snapshot.
+
+After a queue REST service commits its transaction, the router calls the single
+`publish_queue_event()` function. The synchronous route uses
+`anyio.from_thread.run()` to hand the event to the async `ConnectionManager`.
+Events are `{event_id, queue_version, type, snapshot}`; the snapshot contains
+only queue `status`, the `now_serving` sequence number, `waiting_count`, and
+`version`—never a customer's identity or ticket details. Clients ignore versions
+they have already applied and refresh their REST data after reconnecting.
+
+The v1 manager is in-process and maintains separate rooms per queue. In v2,
+`publish_queue_event()` is the replacement seam for Redis Pub/Sub, allowing
+multiple API workers to share updates.
 
 ## 6. ETA
-ETA = Σ expected durations of tickets ahead (+ remaining time of the one in service). Expected duration per service = EWMA over `service_records` (alpha configurable). Output: min/max range + confidence. Cold start uses the owner's configured duration.
+ETA is the estimated minutes until a WAITING ticket starts service:
+
+1. Select the active tickets in the same session with a smaller sequence number.
+2. Estimate each preceding ticket's service duration from the 50 most recent
+   `service_records` for that service, processed oldest-to-newest. With no
+   records, use the service's owner-configured `expected_duration_min`.
+3. If a preceding ticket is SERVING, subtract its elapsed service time from its
+   expected duration and clamp the remainder at zero.
+4. Sum the remaining/expected durations. Sum each duration's lower and upper
+   range bounds as a conservative total range.
+
+Worked simulated queue: a ticket currently being served is expected to take
+25 minutes and has already taken 7, leaving `max(25 - 7, 0) = 18` minutes.
+One other active ticket ahead is expected to take 23 minutes. The target
+ticket's ETA is therefore `18 + 23 = 41` minutes.
+
+EWMA uses `new = alpha * observed + (1 - alpha) * previous`, with
+`EWMA_ALPHA` defaulting to `0.3`. For simulated history, starting at 20 minutes
+and observing 30 minutes gives `0.3 * 30 + 0.7 * 20 = 23` minutes.
+
+For fewer than five samples, a service range is estimate ±25%; with at least
+five samples it is estimate ± the sample standard deviation. For simulated
+samples `[10, 20, 30, 40, 50]`, the EWMA is 32.269 minutes and sample SD is
+`sqrt(250) ≈ 15.81`, producing a rounded range of 16.46–48.08 minutes.
+Confidence uses the least-supported contributing service: low for fewer than
+5 samples, medium for 5–20, high for more than 20. A ticket already CALLED or
+SERVING has zero ETA to start service; terminal tickets have no ETA.
+
+The API returns `{estimate_min, min_min, max_min, confidence, updated_at}`
+nested as `eta` on ticket responses and tickets in the owner queue dashboard.
+`updated_at` is the UTC time the estimate was calculated.
 
 ## 7. Security
 Argon2 password hashes · JWT · role read from DB · ownership checks in services · opaque QR ref · secrets only in `.env` · CORS restricted · HTTPS in deployment.
 
 ## 8. Bilingual UI
 Flutter gen-l10n with `app_en.arb` and `app_ur.arb`; RTL automatic for Urdu; Urdu-capable font bundled; user's `language` stored in `users.language`.
+
+## 9. Flutter foundation and authentication
+The mobile app is composed in `mobile/lib/app.dart`: Riverpod supplies auth,
+language, and router state; GoRouter sends unauthenticated users to login and
+routes CUSTOMER and BUSINESS_OWNER accounts to separate placeholder homes.
+Those client-side redirects are navigation only. Backend dependencies reload
+the user and enforce authorization from PostgreSQL.
+
+Auth screens call the auth controller, which delegates to the feature's
+repository. The repository uses the shared Dio client for `/auth/register`,
+`/auth/login`, and `/users/me`. Dio's request interceptor reads the access
+token and adds `Authorization: Bearer ...`; response failures map to typed,
+localized messages. Native platforms store the token with
+`flutter_secure_storage`; web stores it with `shared_preferences`, which is
+convenient for this development app but is not equivalent to native secure
+storage.
+
+Login flow: login form validates locally → auth controller calls repository →
+Dio sends `POST /api/v1/auth/login` → FastAPI verifies the password and returns
+a JWT plus public profile → repository stores the JWT → auth provider publishes
+the user → GoRouter redirects using the database-backed role. A later protected
+request attaches that JWT, and the backend verifies it and loads the user again.
+Registration creates the account and returns to login; it does not pretend a
+token was issued.
+
+File responsibilities: `core/config/env.dart` defines the compile-time API URL;
+`core/network/api_client.dart` owns Dio, requests, and the bearer interceptor;
+`api_exception.dart` maps transport/status failures to localized categories;
+`core/storage/token_storage.dart` provides token read/write/delete with
+platform-specific storage. `features/auth/data/user_profile.dart` maps the
+public API user, while `auth_repository.dart` implements session restore,
+register, login, language update, and logout. `auth_provider.dart` exposes
+those actions and the current user as an async Riverpod provider.
+
+`core/router/app_router.dart` refreshes redirects when auth state changes;
+`core/l10n/language_provider.dart` loads and changes the locale and calls the
+profile update when signed in. `app.dart` composes locale, router, generated
+localizations, and `core/theme/app_theme.dart`. The auth presentation screens
+own form validation and user feedback; `features/home/presentation/home_screen.dart`
+is intentionally a placeholder. Shared loading, error, empty, primary-button,
+and language-switch widgets live under `shared/widgets/`.
+
+English and Urdu strings live in ARB resources and Flutter generates the
+localization classes. Selecting a language while signed in sends
+`PATCH /api/v1/users/me` before applying the new locale; the response updates
+the user state. Urdu's locale selects RTL layout and the bundled Noto Naskh
+Arabic font (SIL Open Font License).
+
+Backend CORS origins are configured as a comma-separated
+`CORS_ORIGINS` value. The development default permits numeric ports on
+`http://localhost` and `http://127.0.0.1`; production should list only the
+deployed HTTPS origins.

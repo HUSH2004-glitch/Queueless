@@ -27,6 +27,15 @@ The concurrency test commits its setup rows because worker threads use separate
 PostgreSQL connections and cannot see the ordinary test fixture's uncommitted
 outer transaction. It removes only the rows it created in a `finally` cleanup.
 
+`tests/features/realtime/test_realtime.py` covers two clients receiving the
+same called event, invalid JWT rejection before WebSocket acceptance, isolation
+between queue rooms, public-only event snapshots, and connection cleanup.
+
+Prediction tests cover the pure EWMA/range formulas, cold-start fallback,
+recent-record EWMA arithmetic, confidence thresholds, remaining serving time,
+and ETA integration into ticket and queue-dashboard responses. Test durations
+are simulated and identified as such in comments.
+
 ## Results log (only what was actually executed)
 | Date | Scope | Result | Where run |
 |---|---|---|---|
@@ -34,8 +43,13 @@ outer transaction. It removes only the rows it created in a `finally` cleanup.
 | 2026-12-05 | Auth + existing backend tests (registration, login, JWT, roles, profile, encoded Alembic URL regression) | 31 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
 | 2026-12-06 | Full backend suite including business and service API tests | 40 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
 | 2026-12-06 | Full backend suite including all queue state, API, and 50-thread concurrency tests | 105 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
+| 2026-12-06 | Realtime WebSocket tests (multicast, invalid token, room isolation, disconnect cleanup) | 3 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
+| 2026-12-06 | Full backend suite including realtime WebSocket tests | 108 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
+| 2026-12-06 | Prediction unit/service/response tests and full backend suite | 123 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
+| 2026-12-06 | CORS origin policy/preflight plus health smoke | 7 passed, 1 existing deprecation warning | Windows workspace |
+| 2026-12-06 | Flutter analysis and auth/language widget tests | `flutter analyze`: no issues; `flutter test`: 4 passed | Windows workspace |
+| 2026-12-06 | Full backend suite after CORS middleware | 129 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
 | 2026-12-05 | Manual: uvicorn start, GET /health, GET /docs | health OK, docs 200 | Linux sandbox |
 
 ## Planned
-WebSocket tests · ETA unit tests with hand-calculated data · Flutter
-widget/navigation tests · manual phone test script.
+Manual Chrome-to-API auth and pgAdmin check · Android phone test script.
