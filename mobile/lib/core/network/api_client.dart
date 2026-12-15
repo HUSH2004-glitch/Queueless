@@ -32,9 +32,35 @@ class ApiClient {
     }
   }
 
+  Future<List<Map<String, dynamic>>> getList(
+    String path, {
+    Map<String, Object?>? queryParameters,
+  }) async {
+    try {
+      final response = await _dio.get<List<dynamic>>(
+        path,
+        queryParameters: queryParameters,
+      );
+      final data = response.data;
+      if (data == null) {
+        throw const ApiException(ApiFailureKind.invalidResponse);
+      }
+      return data
+          .map((item) {
+            if (item is! Map<String, dynamic>) {
+              throw const ApiException(ApiFailureKind.invalidResponse);
+            }
+            return item;
+          })
+          .toList(growable: false);
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   Future<Map<String, dynamic>> post(
     String path, {
-    required Map<String, Object?> data,
+    Map<String, Object?>? data,
   }) async {
     try {
       final response = await _dio.post<Map<String, dynamic>>(path, data: data);

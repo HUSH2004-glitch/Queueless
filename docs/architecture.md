@@ -137,9 +137,10 @@ Flutter gen-l10n with `app_en.arb` and `app_ur.arb`; RTL automatic for Urdu; Urd
 ## 9. Flutter foundation and authentication
 The mobile app is composed in `mobile/lib/app.dart`: Riverpod supplies auth,
 language, and router state; GoRouter sends unauthenticated users to login and
-routes CUSTOMER and BUSINESS_OWNER accounts to separate placeholder homes.
-Those client-side redirects are navigation only. Backend dependencies reload
-the user and enforce authorization from PostgreSQL.
+routes CUSTOMER accounts into the Discover/My tickets/Profile shell and
+BUSINESS_OWNER accounts to the Queue/Business shell. Those client-side
+redirects are navigation only. Backend dependencies reload the user and
+enforce authorization from PostgreSQL.
 
 Auth screens call the auth controller, which delegates to the feature's
 repository. The repository uses the shared Dio client for `/auth/register`,
@@ -170,10 +171,15 @@ those actions and the current user as an async Riverpod provider.
 `core/router/app_router.dart` refreshes redirects when auth state changes;
 `core/l10n/language_provider.dart` loads and changes the locale and calls the
 profile update when signed in. `app.dart` composes locale, router, generated
-localizations, and `core/theme/app_theme.dart`. The auth presentation screens
-own form validation and user feedback; `features/home/presentation/home_screen.dart`
-is intentionally a placeholder. Shared loading, error, empty, primary-button,
-and language-switch widgets live under `shared/widgets/`.
+localizations, and `core/theme/app_theme.dart`. Auth presentation screens own
+form validation and user feedback; `features/home/presentation/customer_shell.dart`
+and `owner_shell.dart` provide the respective app navigation. Shared loading,
+error, empty, primary-button, and language-switch widgets live under
+`shared/widgets/`.
+
+Public business responses include the business's queue UUID and status; the
+client needs that UUID to call `POST /api/v1/queues/{queue_id}/join`. This
+adds no persistence and does not expose customer data.
 
 English and Urdu strings live in ARB resources and Flutter generates the
 localization classes. Selecting a language while signed in sends
@@ -185,3 +191,56 @@ Backend CORS origins are configured as a comma-separated
 `CORS_ORIGINS` value. The development default permits numeric ports on
 `http://localhost` and `http://127.0.0.1`; production should list only the
 deployed HTTPS origins.
+
+## 10. Flutter customer discovery and ticket flow
+`features/discovery/data/` maps public business and service responses and
+provides a repository for name/category search and business details.
+`businessSearchProvider` and `businessDetailsProvider` expose those operations
+to the presentation screens. Discovery refresh re-fetches the list; detail
+loads business metadata and active services together. The public business
+response includes `queue_id` (read from the existing one-queue-per-business
+row) because the join endpoint is addressed by queue ID.
+
+From discovery, the customer opens a business, selects one of its active
+services, and joins only when its `queue_status` is OPEN. The ticket repository
+posts `{service_id}` to `/queues/{queue_id}/join`; the backend derives the
+customer from the JWT, validates service/queue state, creates the ticket
+transactionally, and returns sequence, status, position/ahead, and ETA. The
+app opens that ticket's detail route.
+
+The ticket repository loads history from `/tickets/me`, a ticket from
+`/tickets/{ticket_id}`, and cancellation via `/tickets/{ticket_id}/cancel`.
+The server authorizes customer ownership; the app asks for confirmation before
+cancelling and refreshes the ticket/history after success. ETA is the backend's
+estimate/range/confidence and position remains derived rather than stored.
+HTTP pull-to-refresh is used for discovery, ticket history, and ticket detail;
+the customer app does not open a WebSocket yet (P9).
+
+The customer `ShellRoute` supplies Discover, My tickets, and Profile navigation.
+The profile displays the signed-in user and shares the existing server-backed
+language switch and logout. The auth role redirect keeps owner accounts out of
+customer routes; backend authentication and authorization remain authoritative.
+
+## 11. Flutter owner business and queue management
+The owner shell loads `GET /businesses/mine` after sign-in. It returns an empty
+list until the owner creates their single business and includes inactive owned
+businesses so they can still be managed. The profile form creates with
+`POST /businesses` or updates through `PATCH /businesses/{business_id}`.
+Services are loaded from the owner-only `/businesses/{business_id}/services/manage`
+route, which includes inactive rows; create/update/deactivate uses the existing
+service endpoints. Deactivation changes `is_active`, never deletes a row.
+
+The queue tab loads `GET /businesses/{business_id}/queue`. It renders queue
+status, the called/serving ticket, the first WAITING ticket, the waiting list,
+and counts. Queue buttons call the existing open/pause/resume/close and
+call-next routes; ticket buttons call serve/complete/no-show. Adding a walk-in
+opens a name/service dialog and posts to `/queues/{queue_id}/walk-in`.
+Confirmation is required before closing a queue, completing a ticket,
+marking a no-show, or deactivating a service. Queue state is refreshed over
+HTTP after mutations and by pull-to-refresh; owner-to-customer live updates
+remain P9.
+
+The owner shell has two bottom tabs (Queue, Business). Forms and dashboard
+content scroll vertically; action buttons use a two-column, 56-pixel minimum
+touch target layout. The widget suite sets the dashboard and profile tests to
+412×915 logical pixels, matching the target Pixel 6 viewport.

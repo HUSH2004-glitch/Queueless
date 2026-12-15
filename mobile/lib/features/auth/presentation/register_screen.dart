@@ -55,7 +55,12 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       context.go(loginPath);
     } on ApiException catch (error) {
       if (mounted) {
-        _showError(error.localizedMessage(AppLocalizations.of(context)!));
+        final strings = AppLocalizations.of(context)!;
+        _showError(
+          error.kind == ApiFailureKind.conflict
+              ? strings.accountAlreadyExists
+              : error.localizedMessage(strings),
+        );
       }
     } finally {
       if (mounted) setState(() => _isSubmitting = false);

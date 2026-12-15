@@ -24,6 +24,7 @@
   "fullNameRequired": "اپنا پورا نام درج کریں۔",
   "invalidCredentials": "ای میل یا پاس ورڈ درست نہیں ہے۔",
   "accountAlreadyExists": "اس ای میل کے ساتھ اکاؤنٹ پہلے سے موجود ہے۔",
+  "requestConflict": "یہ عمل موجودہ حالت سے مطابقت نہیں رکھتا۔ تازہ معلومات لے کر دوبارہ کوشش کریں۔",
   "validationError": "معلومات دیکھ کر دوبارہ کوشش کریں۔",
   "networkError": "کنکشن نہیں ہو سکا۔ اپنا کنکشن دیکھ کر دوبارہ کوشش کریں۔",
   "serverError": "سروس عارضی طور پر دستیاب نہیں۔ دوبارہ کوشش کریں۔",
@@ -33,10 +34,6 @@
   "logoutFailed": "سائن آؤٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
   "retry": "دوبارہ کوشش",
   "loading": "لوڈ ہو رہا ہے",
-  "customerHomeTitle": "کسٹمر ہوم",
-  "customerHomeBody": "کاروبار تلاش کرنے اور ٹکٹ کی سہولت اگلے مرحلے میں دستیاب ہوگی۔",
-  "ownerHomeTitle": "کاروباری مالک ہوم",
-  "ownerHomeBody": "کاروبار کی ترتیب اور قطار کے ٹولز اگلے مرحلے میں دستیاب ہوں گے۔",
   "logout": "سائن آؤٹ",
   "notAuthorizedTitle": "اکاؤنٹ کی قسم معاون نہیں",
   "notAuthorizedBody": "یہ اکاؤنٹ ابھی کسٹمر یا مالک ایپ استعمال نہیں کر سکتا۔",
@@ -45,5 +42,171 @@
   "emptyStateTitle": "ابھی یہاں کچھ نہیں",
   "emptyStateBody": "نئی معلومات دستیاب ہونے پر یہاں دکھائی دیں گی۔",
   "errorStateTitle": "کچھ غلط ہو گیا",
-  "serverInvalidResponse": "سرور نے غیر متوقع جواب دیا۔"
+  "serverInvalidResponse": "سرور نے غیر متوقع جواب دیا۔",
+  "discoverTitle": "کاروبار تلاش کریں",
+  "searchBusinesses": "کاروبار کے نام سے تلاش کریں",
+  "categoryLabel": "قسم",
+  "allCategories": "تمام اقسام",
+  "categoryBarber": "حجام",
+  "categorySalon": "سیلون",
+  "categoryClinic": "کلینک",
+  "categoryRepair": "مرمت",
+  "categoryGovernment": "سرکاری",
+  "categoryOther": "دیگر",
+  "queueStatus": "قطار",
+  "queueOpen": "کھلی",
+  "queuePaused": "عارضی طور پر رکی ہوئی",
+  "queueClosed": "بند",
+  "distanceKm": "{distance} کلومیٹر دور",
+  "@distanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "businessServices": "خدمات",
+  "noServices": "اس وقت کوئی خدمت دستیاب نہیں۔",
+  "chooseService": "خدمت منتخب کریں",
+  "joinQueue": "قطار میں شامل ہوں",
+  "queueNotOpen": "اس وقت یہ قطار صارفین کے لیے دستیاب نہیں۔",
+  "joinFailed": "قطار میں شامل نہیں ہو سکے۔ دوبارہ کوشش کریں۔",
+  "myTicketsTitle": "میرے ٹکٹ",
+  "profileTitle": "پروفائل",
+  "discoverTab": "تلاش",
+  "ticketsTab": "میرے ٹکٹ",
+  "profileTab": "پروفائل",
+  "ticketNumber": "ٹکٹ نمبر {number}",
+  "@ticketNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketStatus": "حالت",
+  "ticketPosition": "قطار میں جگہ",
+  "peopleAhead": "آپ سے آگے افراد",
+  "etaEstimate": "متوقع انتظار: {minutes} منٹ",
+  "@etaEstimate": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "etaRange": "ممکنہ وقت: {minimum} سے {maximum} منٹ",
+  "@etaRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "confidenceLow": "اعتماد کم",
+  "confidenceMedium": "اعتماد درمیانہ",
+  "confidenceHigh": "اعتماد زیادہ",
+  "statusWaiting": "انتظار میں",
+  "statusCalled": "بلایا گیا",
+  "statusServing": "خدمت جاری ہے",
+  "statusCompleted": "مکمل",
+  "statusCancelled": "منسوخ",
+  "statusNoShow": "حاضر نہیں ہوئے",
+  "statusExpired": "میعاد ختم",
+  "cancelTicket": "ٹکٹ منسوخ کریں",
+  "cancelTicketTitle": "کیا یہ ٹکٹ منسوخ کریں؟",
+  "cancelTicketBody": "قطار میں آپ کی جگہ ختم ہو جائے گی۔",
+  "keepTicket": "ٹکٹ برقرار رکھیں",
+  "ticketCancelled": "ٹکٹ منسوخ ہو گیا۔",
+  "ticketNotFound": "ٹکٹ نہیں ملا۔",
+  "noTicketsTitle": "ابھی کوئی ٹکٹ نہیں",
+  "noTicketsBody": "یہاں ٹکٹ دیکھنے کے لیے کسی کاروبار کی قطار میں شامل ہوں۔",
+  "businessNotFound": "یہ کاروبار دستیاب نہیں۔",
+  "refreshFailed": "تازہ معلومات نہیں مل سکیں۔ دوبارہ کوشش کے لیے نیچے کھینچیں۔",
+  "profileLanguage": "زبان",
+  "profileName": "نام",
+  "profileEmail": "ای میل",
+  "ownerQueueTab": "قطار",
+  "ownerBusinessTab": "کاروبار",
+  "ownerQueueTitle": "قطار کا ڈیش بورڈ",
+  "businessProfileTitle": "کاروباری پروفائل",
+  "businessCreateTitle": "اپنا کاروبار ترتیب دیں",
+  "businessEditTitle": "کاروبار میں ترمیم",
+  "businessNameField": "کاروبار کا نام",
+  "businessDescriptionField": "تفصیل",
+  "businessAddressField": "پتہ",
+  "businessPhoneField": "کاروباری فون",
+  "businessCategoryField": "کاروبار کی قسم",
+  "saveBusiness": "کاروبار محفوظ کریں",
+  "createBusiness": "کاروبار بنائیں",
+  "businessSaved": "کاروبار محفوظ ہو گیا۔",
+  "businessCreated": "کاروبار بن گیا۔",
+  "businessNameRequired": "کاروبار کا نام درج کریں۔",
+  "businessSetupHint": "قطار سنبھالنے سے پہلے کاروباری پروفائل بنائیں۔",
+  "serviceNameField": "سروس کا نام",
+  "serviceDurationField": "متوقع دورانیہ (منٹ)",
+  "addService": "سروس شامل کریں",
+  "editService": "سروس میں ترمیم",
+  "saveService": "سروس محفوظ کریں",
+  "serviceNameRequired": "سروس کا نام درج کریں۔",
+  "serviceDurationRequired": "متوقع دورانیہ درج کریں۔",
+  "serviceDurationInvalid": "دورانیہ مثبت مکمل عدد ہونا چاہیے۔",
+  "serviceSaved": "سروس محفوظ ہو گئی۔",
+  "serviceDeactivated": "سروس غیر فعال ہو گئی۔",
+  "noManagedServices": "ابھی کوئی سروس نہیں۔ صارفین کے شامل ہونے کے لیے سروس شامل کریں۔",
+  "serviceActive": "فعال",
+  "deactivateServiceTitle": "کیا یہ سروس غیر فعال کریں؟",
+  "deactivateServiceBody": "صارفین اسے منتخب نہیں کر سکیں گے۔ موجودہ ٹکٹ محفوظ رہیں گے۔",
+  "queueUpdated": "قطار اپ ڈیٹ ہو گئی۔",
+  "ticketUpdated": "ٹکٹ اپ ڈیٹ ہو گیا۔",
+  "queueActionFailed": "قطار اپ ڈیٹ نہیں ہو سکی۔ تازہ معلومات لے کر دوبارہ کوشش کریں۔",
+  "ticketActionFailed": "ٹکٹ اپ ڈیٹ نہیں ہو سکا۔ تازہ معلومات لے کر دوبارہ کوشش کریں۔",
+  "nowServingTitle": "اب خدمت جاری ہے",
+  "calledAtCounter": "کاؤنٹر پر بلایا گیا",
+  "nextUpTitle": "اگلا",
+  "waitingListTitle": "انتظار کی فہرست",
+  "noActiveTicket": "کاؤنٹر پر کوئی ٹکٹ نہیں۔",
+  "noWaitingTickets": "کوئی انتظار نہیں کر رہا۔",
+  "waitingCount": "انتظار میں: {count}",
+  "@waitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openQueueAction": "کھولیں",
+  "pauseQueueAction": "روکیں",
+  "resumeQueueAction": "دوبارہ شروع",
+  "closeQueueAction": "بند کریں",
+  "callNextAction": "اگلے کو بلائیں",
+  "startServingAction": "خدمت شروع کریں",
+  "completeAction": "مکمل کریں",
+  "noShowAction": "غیر حاضر",
+  "addWalkInAction": "واک اِن شامل کریں",
+  "closeQueueConfirmTitle": "کیا قطار بند کریں؟",
+  "closeQueueConfirmBody": "انتظار اور بلائے گئے ٹکٹ ختم ہو جائیں گے۔ جاری خدمت مکمل کی جا سکتی ہے۔",
+  "completeConfirmTitle": "کیا یہ خدمت مکمل کریں؟",
+  "completeConfirmBody": "خدمت کا دورانیہ ریکارڈ ہو گا اور ٹکٹ مکمل ہو جائے گا۔",
+  "noShowConfirmTitle": "کیا اس ٹکٹ کو غیر حاضر نشان زد کریں؟",
+  "noShowConfirmBody": "یہ ٹکٹ فعال قطار سے نکل جائے گا۔",
+  "confirmAction": "تصدیق کریں",
+  "cancelAction": "منسوخ",
+  "walkInDialogTitle": "واک اِن شامل کریں",
+  "walkInNameField": "گاہک کا نام",
+  "walkInNameRequired": "گاہک کا نام درج کریں۔",
+  "selectService": "سروس منتخب کریں",
+  "walkInAdded": "واک اِن شامل ہو گیا۔",
+  "walkInNeedsService": "واک اِن شامل کرنے سے پہلے فعال سروس شامل کریں۔",
+  "serviceDuration": "{minutes} منٹ",
+  "@serviceDuration": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

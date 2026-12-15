@@ -23,11 +23,14 @@ from app.features.businesses.service import (
     create_business,
     create_service,
     get_public_business,
+    list_owned_businesses,
+    list_owned_services,
     list_public_services,
     search_businesses,
     update_business,
     update_service,
 )
+
 router = APIRouter(tags=["businesses", "services"])
 
 
@@ -43,6 +46,15 @@ def post_business(
 ) -> BusinessRead:
     """Create the authenticated owner's business and closed queue."""
     return create_business(db, owner, request)
+
+
+@router.get("/businesses/mine", response_model=list[BusinessRead])
+def get_owned_businesses(
+    owner: Annotated[User, Depends(require_roles(UserRole.BUSINESS_OWNER))],
+    db: Session = Depends(get_db),
+) -> list[BusinessRead]:
+    """Return businesses managed by the authenticated owner."""
+    return list_owned_businesses(db, owner)
 
 
 @router.get("/businesses", response_model=list[BusinessRead])
@@ -94,6 +106,18 @@ def get_services(
 ) -> list[ServiceRead]:
     """List active services for an active business."""
     return list_public_services(db, business_id)
+
+
+@router.get(
+    "/businesses/{business_id}/services/manage",
+    response_model=list[ServiceRead],
+)
+def get_managed_services(
+    business: Business = Depends(get_owned_business),
+    db: Session = Depends(get_db),
+) -> list[ServiceRead]:
+    """Return all services, including deactivated ones, to their owner."""
+    return list_owned_services(db, business)
 
 
 @router.patch("/services/{service_id}", response_model=ServiceRead)

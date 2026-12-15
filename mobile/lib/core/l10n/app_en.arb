@@ -24,6 +24,7 @@
   "fullNameRequired": "Enter your full name.",
   "invalidCredentials": "The email or password is incorrect.",
   "accountAlreadyExists": "An account with this email already exists.",
+  "requestConflict": "This action conflicts with the current state. Refresh and try again.",
   "validationError": "Please check the information and try again.",
   "networkError": "Could not connect. Check your connection and try again.",
   "serverError": "The service is temporarily unavailable. Try again.",
@@ -33,10 +34,6 @@
   "logoutFailed": "Could not sign out. Try again.",
   "retry": "Retry",
   "loading": "Loading",
-  "customerHomeTitle": "Customer home",
-  "customerHomeBody": "Business discovery and tickets will be available in the next phase.",
-  "ownerHomeTitle": "Business owner home",
-  "ownerHomeBody": "Business setup and queue tools will be available in the next phase.",
   "logout": "Sign out",
   "notAuthorizedTitle": "Account type not supported",
   "notAuthorizedBody": "This account cannot use the customer or owner app yet.",
@@ -45,5 +42,171 @@
   "emptyStateTitle": "Nothing here yet",
   "emptyStateBody": "New information will appear here when it is available.",
   "errorStateTitle": "Something went wrong",
-  "serverInvalidResponse": "The server returned an unexpected response."
+  "serverInvalidResponse": "The server returned an unexpected response.",
+  "discoverTitle": "Discover businesses",
+  "searchBusinesses": "Search by business name",
+  "categoryLabel": "Category",
+  "allCategories": "All categories",
+  "categoryBarber": "Barber",
+  "categorySalon": "Salon",
+  "categoryClinic": "Clinic",
+  "categoryRepair": "Repair",
+  "categoryGovernment": "Government",
+  "categoryOther": "Other",
+  "queueStatus": "Queue",
+  "queueOpen": "Open",
+  "queuePaused": "Paused",
+  "queueClosed": "Closed",
+  "distanceKm": "{distance} km away",
+  "@distanceKm": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "businessServices": "Services",
+  "noServices": "No services are available right now.",
+  "chooseService": "Choose a service",
+  "joinQueue": "Join queue",
+  "queueNotOpen": "This queue is not accepting customers right now.",
+  "joinFailed": "Could not join this queue. Try again.",
+  "myTicketsTitle": "My tickets",
+  "profileTitle": "Profile",
+  "discoverTab": "Discover",
+  "ticketsTab": "My tickets",
+  "profileTab": "Profile",
+  "ticketNumber": "Ticket #{number}",
+  "@ticketNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ticketStatus": "Status",
+  "ticketPosition": "Position",
+  "peopleAhead": "People ahead",
+  "etaEstimate": "Estimated wait: {minutes} min",
+  "@etaEstimate": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "etaRange": "Likely range: {minimum}–{maximum} min",
+  "@etaRange": {
+    "placeholders": {
+      "minimum": {
+        "type": "String"
+      },
+      "maximum": {
+        "type": "String"
+      }
+    }
+  },
+  "confidenceLow": "Low confidence",
+  "confidenceMedium": "Medium confidence",
+  "confidenceHigh": "High confidence",
+  "statusWaiting": "Waiting",
+  "statusCalled": "Called",
+  "statusServing": "Being served",
+  "statusCompleted": "Completed",
+  "statusCancelled": "Cancelled",
+  "statusNoShow": "No-show",
+  "statusExpired": "Expired",
+  "cancelTicket": "Cancel ticket",
+  "cancelTicketTitle": "Cancel this ticket?",
+  "cancelTicketBody": "Your place in this queue will be released.",
+  "keepTicket": "Keep ticket",
+  "ticketCancelled": "Ticket cancelled.",
+  "ticketNotFound": "Ticket not found.",
+  "noTicketsTitle": "No tickets yet",
+  "noTicketsBody": "Join a business queue to see your tickets here.",
+  "businessNotFound": "This business is not available.",
+  "refreshFailed": "Could not refresh. Pull down to try again.",
+  "profileLanguage": "Language",
+  "profileName": "Name",
+  "profileEmail": "Email",
+  "ownerQueueTab": "Queue",
+  "ownerBusinessTab": "Business",
+  "ownerQueueTitle": "Queue dashboard",
+  "businessProfileTitle": "Business profile",
+  "businessCreateTitle": "Set up your business",
+  "businessEditTitle": "Edit business",
+  "businessNameField": "Business name",
+  "businessDescriptionField": "Description",
+  "businessAddressField": "Address",
+  "businessPhoneField": "Business phone",
+  "businessCategoryField": "Business category",
+  "saveBusiness": "Save business",
+  "createBusiness": "Create business",
+  "businessSaved": "Business saved.",
+  "businessCreated": "Business created.",
+  "businessNameRequired": "Enter a business name.",
+  "businessSetupHint": "Create a business profile before managing its queue.",
+  "serviceNameField": "Service name",
+  "serviceDurationField": "Expected duration (minutes)",
+  "addService": "Add service",
+  "editService": "Edit service",
+  "saveService": "Save service",
+  "serviceNameRequired": "Enter a service name.",
+  "serviceDurationRequired": "Enter an expected duration.",
+  "serviceDurationInvalid": "Duration must be a positive whole number.",
+  "serviceSaved": "Service saved.",
+  "serviceDeactivated": "Service deactivated.",
+  "noManagedServices": "No services yet. Add one so customers can join.",
+  "serviceActive": "Active",
+  "deactivateServiceTitle": "Deactivate this service?",
+  "deactivateServiceBody": "Customers will no longer be able to select it. Existing tickets are kept.",
+  "queueUpdated": "Queue updated.",
+  "ticketUpdated": "Ticket updated.",
+  "queueActionFailed": "Could not update the queue. Refresh and try again.",
+  "ticketActionFailed": "Could not update the ticket. Refresh and try again.",
+  "nowServingTitle": "Now serving",
+  "calledAtCounter": "Called to the counter",
+  "nextUpTitle": "Next up",
+  "waitingListTitle": "Waiting list",
+  "noActiveTicket": "No ticket is at the counter.",
+  "noWaitingTickets": "No one is waiting.",
+  "waitingCount": "Waiting: {count}",
+  "@waitingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openQueueAction": "Open",
+  "pauseQueueAction": "Pause",
+  "resumeQueueAction": "Resume",
+  "closeQueueAction": "Close",
+  "callNextAction": "Call next",
+  "startServingAction": "Start serving",
+  "completeAction": "Complete",
+  "noShowAction": "No-show",
+  "addWalkInAction": "Add walk-in",
+  "closeQueueConfirmTitle": "Close this queue?",
+  "closeQueueConfirmBody": "Waiting and called tickets will expire. A serving ticket can still be completed.",
+  "completeConfirmTitle": "Complete this service?",
+  "completeConfirmBody": "This records the service duration and finishes the ticket.",
+  "noShowConfirmTitle": "Mark this ticket as a no-show?",
+  "noShowConfirmBody": "This ticket will leave the active queue.",
+  "confirmAction": "Confirm",
+  "cancelAction": "Cancel",
+  "walkInDialogTitle": "Add a walk-in",
+  "walkInNameField": "Customer name",
+  "walkInNameRequired": "Enter a customer name.",
+  "selectService": "Select a service",
+  "walkInAdded": "Walk-in added.",
+  "walkInNeedsService": "Add an active service before adding a walk-in.",
+  "serviceDuration": "{minutes} min",
+  "@serviceDuration": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -7,11 +7,13 @@
 - GET /users/me – return the authenticated user's public profile
 - PATCH /users/me – update `full_name`, `phone`, and/or `language` (`en` or `ur`)
 - POST /businesses – BUSINESS_OWNER only; create the owner's one business and its CLOSED queue
+- GET /businesses/mine – BUSINESS_OWNER only; list the owner's business, including inactive businesses
 - GET /businesses – public active-business search by `q` and `category`; optional `lat` and `lng` add `distance_km`
-- GET /businesses/{business_id} – public details for an active business
+- GET /businesses/{business_id} – public details for an active business, including its `queue_id` and `queue_status` so customers can join the queue
 - PATCH /businesses/{business_id} – owner-only business updates
 - POST /businesses/{business_id}/services – owner-only service creation
 - GET /businesses/{business_id}/services – public list of active services
+- GET /businesses/{business_id}/services/manage – owner-only list including inactive services
 - PATCH /services/{service_id} – owning business owner may edit or deactivate a service
 - POST /queues/{queue_id}/open|pause|resume|close – owner-only queue controls
 - POST /queues/{queue_id}/join – customer joins an open queue for an active service
@@ -53,6 +55,9 @@ The optional `lat` and `lng` query parameters must be supplied together; distanc
 use the Haversine formula. Service durations use `expected_duration_min` and must
 be greater than zero. Deactivate services with `is_active: false`; services are
 never deleted, and inactive services are omitted from the public list.
+The owner app uses `/businesses/mine` to restore the profile after sign-in and
+the `/services/manage` route to retain visibility of deactivated services.
+Both routes enforce BUSINESS_OWNER ownership on the server.
 
 ## v2: refresh tokens, notifications, devices (FCM), analytics, feedback, password reset.
 

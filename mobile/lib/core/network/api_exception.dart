@@ -33,7 +33,7 @@ class ApiException implements Exception {
 
   String localizedMessage(AppLocalizations strings) => switch (kind) {
     ApiFailureKind.unauthorized => strings.invalidCredentials,
-    ApiFailureKind.conflict => strings.accountAlreadyExists,
+    ApiFailureKind.conflict => strings.requestConflict,
     ApiFailureKind.validation => strings.validationError,
     ApiFailureKind.network => strings.networkError,
     ApiFailureKind.server => strings.serverError,

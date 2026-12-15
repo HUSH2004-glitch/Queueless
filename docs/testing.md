@@ -18,7 +18,8 @@ tests use the real PostgreSQL test database described above.
 `tests/features/businesses/test_businesses.py` covers business creation with a
 closed queue, one-business-per-owner enforcement, role and ownership checks,
 404/403 behavior, duration validation, public name/category/location search,
-queue status, inactive-business filtering, and hidden deactivated services.
+queue status, inactive-business filtering, hidden deactivated services, and
+owner-only retrieval of owned businesses and inactive services.
 
 Queue tests cover every pair in the ticket transition matrix, queue lifecycle,
 join/cancel/walk-in/call-next/serve/complete/no-show/close behavior, owner and
@@ -49,6 +50,11 @@ are simulated and identified as such in comments.
 | 2026-12-06 | CORS origin policy/preflight plus health smoke | 7 passed, 1 existing deprecation warning | Windows workspace |
 | 2026-12-06 | Flutter analysis and auth/language widget tests | `flutter analyze`: no issues; `flutter test`: 4 passed | Windows workspace |
 | 2026-12-06 | Full backend suite after CORS middleware | 129 passed, 1 existing deprecation warning | Windows workspace, local PostgreSQL `queueless_test` |
+| 2026-12-12 | P7 backend business response tests (`queue_id`) | blocked: 9 setup errors because PostgreSQL service was stopped; Windows denied service start | Windows workspace |
+| 2026-12-12 | CORS policy tests | 6 passed, 1 existing deprecation warning | Windows workspace |
+| 2026-12-12 | Flutter P7 analysis, widget tests, web build | `flutter analyze`: no issues; `flutter test`: 13 passed; web build succeeded | Windows workspace |
+| 2026-12-12 | Flutter P8 owner profile/queue widget tests | `flutter analyze`: no issues; `flutter test`: 22 passed; web build succeeded | Windows workspace, includes 412×915 dashboard/profile tests |
+| 2026-12-12 | P8 business API tests | blocked: 11 fixture setup errors; PostgreSQL connection timed out. Python compile and OpenAPI route checks passed | Windows workspace |
 | 2026-12-05 | Manual: uvicorn start, GET /health, GET /docs | health OK, docs 200 | Linux sandbox |
 
 ## Planned

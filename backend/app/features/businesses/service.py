@@ -42,12 +42,17 @@ def haversine_distance_km(
 
 def _business_response(
     business: Business,
+    queue_id: UUID | None,
     queue_status: QueueStatus | None,
     distance_km: float | None = None,
 ) -> BusinessRead:
     response = BusinessRead.model_validate(business)
     return response.model_copy(
-        update={"queue_status": queue_status, "distance_km": distance_km}
+        update={
+            "queue_id": queue_id,
+            "queue_status": queue_status,
+            "distance_km": distance_km,
+        }
     )
 
 
@@ -85,7 +90,21 @@ def create_business(
             )
         raise
     db.refresh(business)
-    return _business_response(business, queue.status)
+    return _business_response(business, queue.id, queue.status)
+
+
+def list_owned_businesses(db: Session, owner: User) -> list[BusinessRead]:
+    """Return all businesses owned by the authenticated owner, including inactive ones."""
+    rows = db.execute(
+        select(Business, Queue.id, Queue.status)
+        .outerjoin(Queue, Queue.business_id == Business.id)
+        .where(Business.owner_id == owner.id)
+        .order_by(Business.name)
+    ).all()
+    return [
+        _business_response(business, queue_id, queue_status)
+        for business, queue_id, queue_status in rows
+    ]
 
 
 def search_businesses(
@@ -94,7 +113,7 @@ def search_businesses(
 ) -> list[BusinessRead]:
     """Return active businesses filtered by name/category and optional location."""
     statement = (
-        select(Business, Queue.status)
+        select(Business, Queue.id, Queue.status)
         .outerjoin(Queue, Queue.business_id == Business.id)
         .where(Business.is_active.is_(True))
     )
@@ -105,7 +124,7 @@ def search_businesses(
 
     rows = db.execute(statement.order_by(Business.name)).all()
     results: list[BusinessRead] = []
-    for business, queue_status in rows:
+    for business, queue_id, queue_status in rows:
         distance = None
         if (
             filters.lat is not None
@@ -119,14 +138,14 @@ def search_businesses(
                 business.latitude,
                 business.longitude,
             )
-        results.append(_business_response(business, queue_status, distance))
+        results.append(_business_response(business, queue_id, queue_status, distance))
     return results
 
 
 def get_public_business(db: Session, business_id: UUID) -> BusinessRead:
     """Load one active business for its public detail endpoint."""
     row = db.execute(
-        select(Business, Queue.status)
+        select(Business, Queue.id, Queue.status)
         .outerjoin(Queue, Queue.business_id == Business.id)
         .where(Business.id == business_id, Business.is_active.is_(True))
     ).one_or_none()
@@ -135,8 +154,8 @@ def get_public_business(db: Session, business_id: UUID) -> BusinessRead:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Business not found",
         )
-    business, queue_status = row
-    return _business_response(business, queue_status)
+    business, queue_id, queue_status = row
+    return _business_response(business, queue_id, queue_status)
 
 
 def update_business(
@@ -165,10 +184,12 @@ def update_business(
         setattr(business, field, getattr(changes, field))
     db.commit()
     db.refresh(business)
-    queue_status = db.scalar(
-        select(Queue.status).where(Queue.business_id == business.id)
+    queue = db.execute(
+        select(Queue.id, Queue.status).where(Queue.business_id == business.id)
     )
-    return _business_response(business, queue_status)
+    queue_row = queue.one_or_none()
+    queue_id, queue_status = queue_row if queue_row is not None else (None, None)
+    return _business_response(business, queue_id, queue_status)
 
 
 def create_service(
@@ -225,6 +246,16 @@ def list_public_services(db: Session, business_id: UUID) -> list[ServiceRead]:
     services = db.scalars(
         select(Service)
         .where(Service.business_id == business_id, Service.is_active.is_(True))
+        .order_by(Service.name)
+    ).all()
+    return [ServiceRead.model_validate(service) for service in services]
+
+
+def list_owned_services(db: Session, business: Business) -> list[ServiceRead]:
+    """Return active and inactive services for the owning business."""
+    services = db.scalars(
+        select(Service)
+        .where(Service.business_id == business.id)
         .order_by(Service.name)
     ).all()
     return [ServiceRead.model_validate(service) for service in services]

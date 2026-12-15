@@ -7,12 +7,21 @@ import 'package:mobile/features/auth/presentation/login_screen.dart';
 import 'package:mobile/features/auth/presentation/register_screen.dart';
 import 'package:mobile/features/auth/presentation/splash_screen.dart';
 import 'package:mobile/features/auth/presentation/unsupported_role_screen.dart';
-import 'package:mobile/features/home/presentation/home_screen.dart';
+import 'package:mobile/features/discovery/presentation/business_details_screen.dart';
+import 'package:mobile/features/discovery/presentation/discovery_screen.dart';
+import 'package:mobile/features/home/presentation/customer_shell.dart';
+import 'package:mobile/features/home/presentation/owner_shell.dart';
+import 'package:mobile/features/home/presentation/profile_screen.dart';
+import 'package:mobile/features/ticket/presentation/ticket_details_screen.dart';
+import 'package:mobile/features/ticket/presentation/ticket_history_screen.dart';
 
 const splashPath = '/splash';
 const loginPath = '/login';
 const registerPath = '/register';
-const customerHomePath = '/customer';
+const discoverPath = '/discover';
+const businessPath = '/business';
+const ticketsPath = '/tickets';
+const profilePath = '/profile';
 const ownerHomePath = '/owner';
 const unsupportedRolePath = '/unsupported';
 
@@ -40,7 +49,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (path == splashPath || path == loginPath || path == registerPath) {
         return destination;
       }
-      if (path != destination) return destination;
+      if (user.role == 'CUSTOMER') {
+        final customerPath =
+            path == discoverPath ||
+            path.startsWith('$businessPath/') ||
+            path == ticketsPath ||
+            path.startsWith('$ticketsPath/') ||
+            path == profilePath;
+        if (!customerPath) return destination;
+      } else if (path != destination) {
+        return destination;
+      }
       return null;
     },
     routes: [
@@ -56,13 +75,39 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: registerPath,
         builder: (context, state) => const RegisterScreen(),
       ),
-      GoRoute(
-        path: customerHomePath,
-        builder: (context, state) => const HomeScreen(isOwner: false),
+      ShellRoute(
+        builder: (context, state, child) =>
+            CustomerShell(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(
+            path: discoverPath,
+            builder: (context, state) => const DiscoveryScreen(),
+          ),
+          GoRoute(
+            path: '$businessPath/:businessId',
+            builder: (context, state) => BusinessDetailsScreen(
+              businessId: state.pathParameters['businessId']!,
+            ),
+          ),
+          GoRoute(
+            path: ticketsPath,
+            builder: (context, state) => const TicketHistoryScreen(),
+          ),
+          GoRoute(
+            path: '$ticketsPath/:ticketId',
+            builder: (context, state) => TicketDetailsScreen(
+              ticketId: state.pathParameters['ticketId']!,
+            ),
+          ),
+          GoRoute(
+            path: profilePath,
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: ownerHomePath,
-        builder: (context, state) => const HomeScreen(isOwner: true),
+        builder: (context, state) => const OwnerShell(),
       ),
       GoRoute(
         path: unsupportedRolePath,
@@ -80,7 +125,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
 String _homeForRole(UserProfile user) {
   return switch (user.role) {
-    'CUSTOMER' => customerHomePath,
+    'CUSTOMER' => discoverPath,
     'BUSINESS_OWNER' => ownerHomePath,
     _ => unsupportedRolePath,
   };

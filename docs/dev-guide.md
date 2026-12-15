@@ -41,7 +41,10 @@ python -m pytest -q
 ```
 If the password contains reserved URL characters, URL-encode them in this test
 connection string too (for example, `@` as `%40`).
-Expected after the P6 CORS changes: `129 passed` (one existing Starlette/httpx `TestClient` deprecation warning may appear).
+The last verified full backend baseline before P8 was `129 passed` (one
+existing Starlette/httpx `TestClient` deprecation warning may appear). P8 adds
+two business endpoint tests; rerun them and the full suite when PostgreSQL is
+available.
 Common errors: `password authentication failed` → wrong password in URL; `database "queueless_test" does not exist` → create it in pgAdmin; `connection refused` → PostgreSQL service not running (Services app → postgresql-x64-xx → Start); `No module named app` → you are not inside the `backend` folder.
 
 ## Verify the Flutter auth app
@@ -57,11 +60,47 @@ flutter pub get
 flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 In the app, register either a Customer or Business owner, sign in, and confirm
-the matching placeholder home opens. While signed in, switch to Urdu and back;
+the customer Discover screen or owner dashboard opens. While signed in, switch to Urdu and back;
 the layout direction should change and `PATCH /users/me` saves the preference.
 Confirm the user's `language` value in pgAdmin. Reloading the app should restore
 the session by calling `GET /users/me`. Web token storage uses browser
 preferences; use HTTPS in deployment and treat browser tokens accordingly.
+
+## Verify owner profile and queue management
+Start PostgreSQL and the backend against the development `queueless` database.
+Use two isolated browser profiles because both app windows share the same
+origin and browser storage: regular Chrome for the owner and an Incognito
+window (or a second Chrome profile) for the customer.
+
+In the owner window, register/sign in as BUSINESS_OWNER. Create the business,
+add an active service, then switch to Queue and tap Open. In the customer
+window, register/sign in as CUSTOMER, discover that business, choose the
+service, and join. Back in the owner window, pull down on Queue to refresh and
+tap Call next. Pull down on the customer's ticket screen to verify its status
+changes to Called. The owner app currently uses HTTP refresh; push updates are
+deferred to P9.
+
+Also verify that Pause changes the status chip and enables Resume, Close
+requires confirmation, Start serving appears for a CALLED ticket, Complete
+requires confirmation for a SERVING ticket, and No-show requires confirmation
+for a CALLED ticket. In Business, edit profile fields, add/edit a service, and
+deactivate it; confirm the inactive service remains listed for the owner but
+is absent from the public service list. No migration is required.
+
+## Verify customer discovery and tickets
+Start PostgreSQL from Windows Services (`postgresql-x64-18`) if it is stopped,
+then run the backend against the development `queueless` database. In `/docs`,
+register/login as a business owner, create a business and active service, then
+open its queue. Run the Flutter app in Chrome using the command above and
+register/login as a CUSTOMER.
+
+In Discover, search the business or filter by category, open its detail, select
+the service, and join the OPEN queue. Open My tickets and inspect the ticket's
+sequence, position/ahead, status, and ETA. Before cancelling, use pgAdmin to
+confirm the row in `tickets` (and its `queue_id`, `service_id`, and `sequence_no`);
+then cancel in the app, confirm the dialog, and verify status becomes
+`CANCELLED`. Pull down on Discover and My tickets to refresh data. Real-time
+push updates are intentionally deferred to P9.
 
 ## Verify the business and service API
 After starting the backend, open `http://127.0.0.1:8000/docs`. Log in with a

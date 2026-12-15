@@ -111,6 +111,7 @@ class BusinessRead(BaseModel):
     phone: str | None
     opening_hours: dict[str, Any] | None
     is_active: bool
+    queue_id: UUID | None = None
     queue_status: QueueStatus | None = None
     distance_km: float | None = None
 

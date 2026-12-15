@@ -49,9 +49,32 @@ def test_owner_creates_business_with_closed_queue(client, db):
     business_id = response.json()["id"]
     queue = db.scalar(select(Queue).where(Queue.business_id == business_id))
     assert queue is not None
+    assert response.json()["queue_id"] == str(queue.id)
     assert queue.status == QueueStatus.CLOSED
     assert response.json()["queue_status"] == "CLOSED"
     assert response.json()["owner_id"] == str(owner.id)
+
+
+def test_owner_can_load_business_after_sign_in(client, db):
+    _, owner_headers = authenticated_user(db)
+    created = create_business(client, owner_headers, name="Private Shop")
+    business_id = created.json()["id"]
+    client.patch(
+        f"/api/v1/businesses/{business_id}",
+        headers=owner_headers,
+        json={"is_active": False},
+    )
+
+    owned = client.get("/api/v1/businesses/mine", headers=owner_headers)
+    customer_headers = authenticated_user(db, UserRole.CUSTOMER)[1]
+    denied = client.get("/api/v1/businesses/mine", headers=customer_headers)
+
+    assert owned.status_code == 200
+    assert len(owned.json()) == 1
+    assert owned.json()[0]["id"] == business_id
+    assert owned.json()[0]["is_active"] is False
+    assert owned.json()[0]["queue_id"] == created.json()["queue_id"]
+    assert denied.status_code == 403
 
 
 def test_customer_cannot_create_business(client, db):
@@ -154,6 +177,7 @@ def test_public_search_filters_name_category_and_includes_distance(client, db):
     assert barber["category"] == "BARBER"
     assert barber["distance_km"] == pytest.approx(111.195, abs=0.01)
     assert barber["queue_status"] == "CLOSED"
+    assert barber["queue_id"] is not None
 
 
 def test_public_service_list_hides_deactivated_services(client, db):
@@ -176,6 +200,44 @@ def test_public_service_list_hides_deactivated_services(client, db):
     assert deactivated.json()["is_active"] is False
     assert public_list.status_code == 200
     assert public_list.json() == []
+
+
+def test_owner_service_list_includes_deactivated_services(client, db):
+    _, headers = authenticated_user(db)
+    business_id = create_business(client, headers).json()["id"]
+    service = client.post(
+        f"/api/v1/businesses/{business_id}/services",
+        headers=headers,
+        json={"name": "Consultation", "expected_duration_min": 30},
+    )
+    service_id = service.json()["id"]
+    client.patch(
+        f"/api/v1/services/{service_id}",
+        headers=headers,
+        json={"is_active": False},
+    )
+
+    managed = client.get(
+        f"/api/v1/businesses/{business_id}/services/manage",
+        headers=headers,
+    )
+    customer_headers = authenticated_user(db, UserRole.CUSTOMER)[1]
+    denied = client.get(
+        f"/api/v1/businesses/{business_id}/services/manage",
+        headers=customer_headers,
+    )
+
+    assert managed.status_code == 200
+    assert managed.json() == [
+        {
+            "id": service_id,
+            "business_id": business_id,
+            "name": "Consultation",
+            "expected_duration_min": 30,
+            "is_active": False,
+        }
+    ]
+    assert denied.status_code == 403
 
 
 def test_public_lists_hide_inactive_businesses_and_unknown_details_are_404(

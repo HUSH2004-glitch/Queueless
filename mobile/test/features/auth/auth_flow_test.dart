@@ -5,8 +5,16 @@ import 'package:mobile/app.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/features/auth/data/auth_repository.dart';
 import 'package:mobile/features/auth/data/user_profile.dart';
-import 'package:mobile/features/home/presentation/home_screen.dart';
+import 'package:mobile/features/business_profile/application/business_profile_provider.dart';
+import 'package:mobile/features/discovery/data/discovery_repository.dart';
+import 'package:mobile/features/home/presentation/owner_shell.dart';
+import 'package:mobile/features/queue_management/application/queue_management_provider.dart';
+import 'package:mobile/features/ticket/data/ticket_repository.dart';
+import 'package:mobile/features/discovery/presentation/discovery_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../customer/fakes.dart';
+import '../owner/fakes.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({this.restoredUser});
@@ -67,7 +75,17 @@ UserProfile profile(String role) {
 
 Widget testApp(FakeAuthRepository repository) {
   return ProviderScope(
-    overrides: [authRepositoryProvider.overrideWithValue(repository)],
+    overrides: [
+      authRepositoryProvider.overrideWithValue(repository),
+      discoveryRepositoryProvider.overrideWithValue(FakeDiscoveryRepository()),
+      ticketRepositoryProvider.overrideWithValue(FakeTicketRepository()),
+      businessProfileRepositoryProvider.overrideWithValue(
+        FakeBusinessProfileRepository(),
+      ),
+      queueManagementRepositoryProvider.overrideWithValue(
+        FakeQueueManagementRepository(fakeQueueDashboard()),
+      ),
+    ],
     child: const QueueLessApp(),
   );
 }
@@ -101,8 +119,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Customer home'), findsOneWidget);
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Discover businesses'), findsOneWidget);
+    expect(find.byType(DiscoveryScreen), findsOneWidget);
   });
 
   testWidgets('business owner session redirects to owner home', (tester) async {
@@ -111,8 +129,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Business owner home'), findsOneWidget);
-    expect(find.byType(HomeScreen), findsOneWidget);
+    expect(find.text('Set up your business'), findsOneWidget);
+    expect(find.byType(OwnerShell), findsOneWidget);
   });
 
   testWidgets('language switch updates profile and sets RTL', (tester) async {
@@ -128,7 +146,7 @@ void main() {
     expect(repository.updatedLanguage, 'ur');
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString('languageCode'), 'ur');
-    final home = tester.element(find.byType(HomeScreen));
+    final home = tester.element(find.byType(OwnerShell));
     expect(Directionality.of(home), TextDirection.rtl);
     final strings = AppLocalizations.of(home)!;
     expect(find.byTooltip(strings.switchToEnglish), findsOneWidget);

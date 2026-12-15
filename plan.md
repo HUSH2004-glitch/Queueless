@@ -1,5 +1,5 @@
 # QueueLess – plan.md (living handover document)
-Last updated: 2026-12-06, after the P6 Flutter foundation and auth phase.
+Last updated: 2026-12-12, after the P8 Flutter owner features phase.
 
 ## 1. Overview & goals
 Virtual waiting room: customers join queues remotely, businesses run them from a phone. Working product, bilingual (English/Urdu), accessible, honest ETA range, real-time updates. Total cost: 0.
@@ -23,14 +23,19 @@ CUSTOMER, BUSINESS_OWNER, STAFF, ADMIN (seeded manually).
 - Prediction: pure EWMA/range helpers, recent service-record duration estimates, cold-start defaults, remaining-serving-time ETA, confidence, and nested ticket/dashboard response fields
 - CORS: configurable exact origins plus numeric-port wildcards for local `localhost` and `127.0.0.1`
 - Flutter foundation/auth: Dio client and bearer interceptor, native/web token storage, Riverpod auth and language providers, role-based GoRouter redirects, English/Urdu screens, RTL and bundled Noto Naskh Arabic
-- 129 backend tests passed on Windows against the real `queueless_test` PostgreSQL database; the existing Starlette/httpx deprecation warning remains
-- 4 Flutter widget tests passed; `flutter analyze` reported no issues; Flutter web build succeeded
+- Customer Flutter features: public business search/category filter/details/services/queue status, join flow, ticket history/details/ETA/position/cancel confirmation, and Discover/My tickets/Profile bottom navigation
+- Business responses now include the existing queue ID so customers can call the queue join endpoint; no schema or migration change
+- Owner Flutter features: business profile create/edit and service add/edit/deactivate; queue dashboard with status, active/next tickets, waiting list/count, queue controls, ticket actions, and walk-in dialog
+- Added owner-only `GET /businesses/mine` and `GET /businesses/{business_id}/services/manage` so the app restores owned businesses and can retain deactivated services; no schema or migration change
+- 6 CORS tests passed; 129 backend tests passed before P7. The P7 database-backed business test run was blocked because PostgreSQL service `postgresql-x64-18` was stopped and this session could not start it
+- 22 Flutter widget tests passed in the full suite; owner profile/dashboard include 412×915 viewport tests. `flutter analyze` reported no issues; Flutter web build succeeded
+- Backend Python compilation and OpenAPI route checks passed; P8 database tests were blocked by PostgreSQL connection timeouts
 
 ## 5. In progress
-Owner manually verifies Chrome registration/login, language persistence, and the P5 backend flows; database checks use pgAdmin.
+Owner manually verifies the owner/customer flows in isolated Chrome profiles against PostgreSQL; inspect the created tickets in pgAdmin.
 
 ## 6. Not implemented
-Flutter customer discovery/ticketing and owner business/queue features, in-app notifications, analytics, deployment, Redis/Celery/Docker/FCM.
+Flutter WebSocket updates (P9), in-app notifications, analytics, deployment, Redis/Celery/Docker/FCM.
 
 ## 7. Known bugs / issues
 None known. Warning in tests: Starlette says "install httpx2" (harmless deprecation).
@@ -48,11 +53,11 @@ backend/.env (never committed): DATABASE_URL, JWT_SECRET, ENV, CORS_ORIGINS. Tes
 docs/dev-guide.md Part 1–4.
 
 ## 12. Current phase
-P6 Flutter foundation and authentication implemented and tested; backend CORS configured. No migration was needed; head remains 0001.
+P8 Flutter business profile, service management, and queue dashboard/actions implemented and widget-tested. No migration was needed; head remains 0001.
 
 ## 13. EXACT NEXT TASK
-1. Owner manually verifies web registration/login, role routing, Urdu/RTL language persistence, and P5 API flows; inspect `users.language` and queue/service rows in pgAdmin.
-2. Then implement P7 Flutter customer discovery, business detail, queue join, ticket view, and ticket history.
+1. Start PostgreSQL service `postgresql-x64-18`, rerun the business tests, then manually verify customer join and owner call-next in separate Chrome profiles; inspect ticket rows in pgAdmin.
+2. Then implement P9 Flutter WebSocket updates so ticket and owner dashboards update without pull-to-refresh.
 
 ## 14. Notes
 - UTC in DB; UI shows Asia/Karachi.

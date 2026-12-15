@@ -85,6 +85,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'An account with this email already exists.';
 
   @override
+  String get requestConflict =>
+      'This action conflicts with the current state. Refresh and try again.';
+
+  @override
   String get validationError => 'Please check the information and try again.';
 
   @override
@@ -112,20 +116,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loading => 'Loading';
-
-  @override
-  String get customerHomeTitle => 'Customer home';
-
-  @override
-  String get customerHomeBody =>
-      'Business discovery and tickets will be available in the next phase.';
-
-  @override
-  String get ownerHomeTitle => 'Business owner home';
-
-  @override
-  String get ownerHomeBody =>
-      'Business setup and queue tools will be available in the next phase.';
 
   @override
   String get logout => 'Sign out';
@@ -156,4 +146,388 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get serverInvalidResponse =>
       'The server returned an unexpected response.';
+
+  @override
+  String get discoverTitle => 'Discover businesses';
+
+  @override
+  String get searchBusinesses => 'Search by business name';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get allCategories => 'All categories';
+
+  @override
+  String get categoryBarber => 'Barber';
+
+  @override
+  String get categorySalon => 'Salon';
+
+  @override
+  String get categoryClinic => 'Clinic';
+
+  @override
+  String get categoryRepair => 'Repair';
+
+  @override
+  String get categoryGovernment => 'Government';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get queueStatus => 'Queue';
+
+  @override
+  String get queueOpen => 'Open';
+
+  @override
+  String get queuePaused => 'Paused';
+
+  @override
+  String get queueClosed => 'Closed';
+
+  @override
+  String distanceKm(String distance) {
+    return '$distance km away';
+  }
+
+  @override
+  String get businessServices => 'Services';
+
+  @override
+  String get noServices => 'No services are available right now.';
+
+  @override
+  String get chooseService => 'Choose a service';
+
+  @override
+  String get joinQueue => 'Join queue';
+
+  @override
+  String get queueNotOpen => 'This queue is not accepting customers right now.';
+
+  @override
+  String get joinFailed => 'Could not join this queue. Try again.';
+
+  @override
+  String get myTicketsTitle => 'My tickets';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get discoverTab => 'Discover';
+
+  @override
+  String get ticketsTab => 'My tickets';
+
+  @override
+  String get profileTab => 'Profile';
+
+  @override
+  String ticketNumber(int number) {
+    return 'Ticket #$number';
+  }
+
+  @override
+  String get ticketStatus => 'Status';
+
+  @override
+  String get ticketPosition => 'Position';
+
+  @override
+  String get peopleAhead => 'People ahead';
+
+  @override
+  String etaEstimate(String minutes) {
+    return 'Estimated wait: $minutes min';
+  }
+
+  @override
+  String etaRange(String minimum, String maximum) {
+    return 'Likely range: $minimum–$maximum min';
+  }
+
+  @override
+  String get confidenceLow => 'Low confidence';
+
+  @override
+  String get confidenceMedium => 'Medium confidence';
+
+  @override
+  String get confidenceHigh => 'High confidence';
+
+  @override
+  String get statusWaiting => 'Waiting';
+
+  @override
+  String get statusCalled => 'Called';
+
+  @override
+  String get statusServing => 'Being served';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get statusNoShow => 'No-show';
+
+  @override
+  String get statusExpired => 'Expired';
+
+  @override
+  String get cancelTicket => 'Cancel ticket';
+
+  @override
+  String get cancelTicketTitle => 'Cancel this ticket?';
+
+  @override
+  String get cancelTicketBody => 'Your place in this queue will be released.';
+
+  @override
+  String get keepTicket => 'Keep ticket';
+
+  @override
+  String get ticketCancelled => 'Ticket cancelled.';
+
+  @override
+  String get ticketNotFound => 'Ticket not found.';
+
+  @override
+  String get noTicketsTitle => 'No tickets yet';
+
+  @override
+  String get noTicketsBody => 'Join a business queue to see your tickets here.';
+
+  @override
+  String get businessNotFound => 'This business is not available.';
+
+  @override
+  String get refreshFailed => 'Could not refresh. Pull down to try again.';
+
+  @override
+  String get profileLanguage => 'Language';
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileEmail => 'Email';
+
+  @override
+  String get ownerQueueTab => 'Queue';
+
+  @override
+  String get ownerBusinessTab => 'Business';
+
+  @override
+  String get ownerQueueTitle => 'Queue dashboard';
+
+  @override
+  String get businessProfileTitle => 'Business profile';
+
+  @override
+  String get businessCreateTitle => 'Set up your business';
+
+  @override
+  String get businessEditTitle => 'Edit business';
+
+  @override
+  String get businessNameField => 'Business name';
+
+  @override
+  String get businessDescriptionField => 'Description';
+
+  @override
+  String get businessAddressField => 'Address';
+
+  @override
+  String get businessPhoneField => 'Business phone';
+
+  @override
+  String get businessCategoryField => 'Business category';
+
+  @override
+  String get saveBusiness => 'Save business';
+
+  @override
+  String get createBusiness => 'Create business';
+
+  @override
+  String get businessSaved => 'Business saved.';
+
+  @override
+  String get businessCreated => 'Business created.';
+
+  @override
+  String get businessNameRequired => 'Enter a business name.';
+
+  @override
+  String get businessSetupHint =>
+      'Create a business profile before managing its queue.';
+
+  @override
+  String get serviceNameField => 'Service name';
+
+  @override
+  String get serviceDurationField => 'Expected duration (minutes)';
+
+  @override
+  String get addService => 'Add service';
+
+  @override
+  String get editService => 'Edit service';
+
+  @override
+  String get saveService => 'Save service';
+
+  @override
+  String get serviceNameRequired => 'Enter a service name.';
+
+  @override
+  String get serviceDurationRequired => 'Enter an expected duration.';
+
+  @override
+  String get serviceDurationInvalid =>
+      'Duration must be a positive whole number.';
+
+  @override
+  String get serviceSaved => 'Service saved.';
+
+  @override
+  String get serviceDeactivated => 'Service deactivated.';
+
+  @override
+  String get noManagedServices =>
+      'No services yet. Add one so customers can join.';
+
+  @override
+  String get serviceActive => 'Active';
+
+  @override
+  String get deactivateServiceTitle => 'Deactivate this service?';
+
+  @override
+  String get deactivateServiceBody =>
+      'Customers will no longer be able to select it. Existing tickets are kept.';
+
+  @override
+  String get queueUpdated => 'Queue updated.';
+
+  @override
+  String get ticketUpdated => 'Ticket updated.';
+
+  @override
+  String get queueActionFailed =>
+      'Could not update the queue. Refresh and try again.';
+
+  @override
+  String get ticketActionFailed =>
+      'Could not update the ticket. Refresh and try again.';
+
+  @override
+  String get nowServingTitle => 'Now serving';
+
+  @override
+  String get calledAtCounter => 'Called to the counter';
+
+  @override
+  String get nextUpTitle => 'Next up';
+
+  @override
+  String get waitingListTitle => 'Waiting list';
+
+  @override
+  String get noActiveTicket => 'No ticket is at the counter.';
+
+  @override
+  String get noWaitingTickets => 'No one is waiting.';
+
+  @override
+  String waitingCount(int count) {
+    return 'Waiting: $count';
+  }
+
+  @override
+  String get openQueueAction => 'Open';
+
+  @override
+  String get pauseQueueAction => 'Pause';
+
+  @override
+  String get resumeQueueAction => 'Resume';
+
+  @override
+  String get closeQueueAction => 'Close';
+
+  @override
+  String get callNextAction => 'Call next';
+
+  @override
+  String get startServingAction => 'Start serving';
+
+  @override
+  String get completeAction => 'Complete';
+
+  @override
+  String get noShowAction => 'No-show';
+
+  @override
+  String get addWalkInAction => 'Add walk-in';
+
+  @override
+  String get closeQueueConfirmTitle => 'Close this queue?';
+
+  @override
+  String get closeQueueConfirmBody =>
+      'Waiting and called tickets will expire. A serving ticket can still be completed.';
+
+  @override
+  String get completeConfirmTitle => 'Complete this service?';
+
+  @override
+  String get completeConfirmBody =>
+      'This records the service duration and finishes the ticket.';
+
+  @override
+  String get noShowConfirmTitle => 'Mark this ticket as a no-show?';
+
+  @override
+  String get noShowConfirmBody => 'This ticket will leave the active queue.';
+
+  @override
+  String get confirmAction => 'Confirm';
+
+  @override
+  String get cancelAction => 'Cancel';
+
+  @override
+  String get walkInDialogTitle => 'Add a walk-in';
+
+  @override
+  String get walkInNameField => 'Customer name';
+
+  @override
+  String get walkInNameRequired => 'Enter a customer name.';
+
+  @override
+  String get selectService => 'Select a service';
+
+  @override
+  String get walkInAdded => 'Walk-in added.';
+
+  @override
+  String get walkInNeedsService =>
+      'Add an active service before adding a walk-in.';
+
+  @override
+  String serviceDuration(int minutes) {
+    return '$minutes min';
+  }
 }

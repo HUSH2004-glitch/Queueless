@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'An account with this email already exists.'**
   String get accountAlreadyExists;
 
+  /// No description provided for @requestConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This action conflicts with the current state. Refresh and try again.'**
+  String get requestConflict;
+
   /// No description provided for @validationError.
   ///
   /// In en, this message translates to:
@@ -296,30 +302,6 @@ abstract class AppLocalizations {
   /// **'Loading'**
   String get loading;
 
-  /// No description provided for @customerHomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Customer home'**
-  String get customerHomeTitle;
-
-  /// No description provided for @customerHomeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Business discovery and tickets will be available in the next phase.'**
-  String get customerHomeBody;
-
-  /// No description provided for @ownerHomeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Business owner home'**
-  String get ownerHomeTitle;
-
-  /// No description provided for @ownerHomeBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Business setup and queue tools will be available in the next phase.'**
-  String get ownerHomeBody;
-
   /// No description provided for @logout.
   ///
   /// In en, this message translates to:
@@ -373,6 +355,732 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The server returned an unexpected response.'**
   String get serverInvalidResponse;
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover businesses'**
+  String get discoverTitle;
+
+  /// No description provided for @searchBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by business name'**
+  String get searchBusinesses;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// No description provided for @categoryBarber.
+  ///
+  /// In en, this message translates to:
+  /// **'Barber'**
+  String get categoryBarber;
+
+  /// No description provided for @categorySalon.
+  ///
+  /// In en, this message translates to:
+  /// **'Salon'**
+  String get categorySalon;
+
+  /// No description provided for @categoryClinic.
+  ///
+  /// In en, this message translates to:
+  /// **'Clinic'**
+  String get categoryClinic;
+
+  /// No description provided for @categoryRepair.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair'**
+  String get categoryRepair;
+
+  /// No description provided for @categoryGovernment.
+  ///
+  /// In en, this message translates to:
+  /// **'Government'**
+  String get categoryGovernment;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @queueStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get queueStatus;
+
+  /// No description provided for @queueOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get queueOpen;
+
+  /// No description provided for @queuePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get queuePaused;
+
+  /// No description provided for @queueClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get queueClosed;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km away'**
+  String distanceKm(String distance);
+
+  /// No description provided for @businessServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get businessServices;
+
+  /// No description provided for @noServices.
+  ///
+  /// In en, this message translates to:
+  /// **'No services are available right now.'**
+  String get noServices;
+
+  /// No description provided for @chooseService.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a service'**
+  String get chooseService;
+
+  /// No description provided for @joinQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Join queue'**
+  String get joinQueue;
+
+  /// No description provided for @queueNotOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'This queue is not accepting customers right now.'**
+  String get queueNotOpen;
+
+  /// No description provided for @joinFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join this queue. Try again.'**
+  String get joinFailed;
+
+  /// No description provided for @myTicketsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My tickets'**
+  String get myTicketsTitle;
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTitle;
+
+  /// No description provided for @discoverTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discoverTab;
+
+  /// No description provided for @ticketsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'My tickets'**
+  String get ticketsTab;
+
+  /// No description provided for @profileTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get profileTab;
+
+  /// No description provided for @ticketNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket #{number}'**
+  String ticketNumber(int number);
+
+  /// No description provided for @ticketStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get ticketStatus;
+
+  /// No description provided for @ticketPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get ticketPosition;
+
+  /// No description provided for @peopleAhead.
+  ///
+  /// In en, this message translates to:
+  /// **'People ahead'**
+  String get peopleAhead;
+
+  /// No description provided for @etaEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated wait: {minutes} min'**
+  String etaEstimate(String minutes);
+
+  /// No description provided for @etaRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Likely range: {minimum}–{maximum} min'**
+  String etaRange(String minimum, String maximum);
+
+  /// No description provided for @confidenceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low confidence'**
+  String get confidenceLow;
+
+  /// No description provided for @confidenceMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium confidence'**
+  String get confidenceMedium;
+
+  /// No description provided for @confidenceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High confidence'**
+  String get confidenceHigh;
+
+  /// No description provided for @statusWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get statusWaiting;
+
+  /// No description provided for @statusCalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Called'**
+  String get statusCalled;
+
+  /// No description provided for @statusServing.
+  ///
+  /// In en, this message translates to:
+  /// **'Being served'**
+  String get statusServing;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @statusNoShow.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show'**
+  String get statusNoShow;
+
+  /// No description provided for @statusExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get statusExpired;
+
+  /// No description provided for @cancelTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel ticket'**
+  String get cancelTicket;
+
+  /// No description provided for @cancelTicketTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel this ticket?'**
+  String get cancelTicketTitle;
+
+  /// No description provided for @cancelTicketBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your place in this queue will be released.'**
+  String get cancelTicketBody;
+
+  /// No description provided for @keepTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep ticket'**
+  String get keepTicket;
+
+  /// No description provided for @ticketCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket cancelled.'**
+  String get ticketCancelled;
+
+  /// No description provided for @ticketNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket not found.'**
+  String get ticketNotFound;
+
+  /// No description provided for @noTicketsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No tickets yet'**
+  String get noTicketsTitle;
+
+  /// No description provided for @noTicketsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a business queue to see your tickets here.'**
+  String get noTicketsBody;
+
+  /// No description provided for @businessNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This business is not available.'**
+  String get businessNotFound;
+
+  /// No description provided for @refreshFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not refresh. Pull down to try again.'**
+  String get refreshFailed;
+
+  /// No description provided for @profileLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get profileLanguage;
+
+  /// No description provided for @profileName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get profileName;
+
+  /// No description provided for @profileEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get profileEmail;
+
+  /// No description provided for @ownerQueueTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue'**
+  String get ownerQueueTab;
+
+  /// No description provided for @ownerBusinessTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get ownerBusinessTab;
+
+  /// No description provided for @ownerQueueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue dashboard'**
+  String get ownerQueueTitle;
+
+  /// No description provided for @businessProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Business profile'**
+  String get businessProfileTitle;
+
+  /// No description provided for @businessCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your business'**
+  String get businessCreateTitle;
+
+  /// No description provided for @businessEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit business'**
+  String get businessEditTitle;
+
+  /// No description provided for @businessNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Business name'**
+  String get businessNameField;
+
+  /// No description provided for @businessDescriptionField.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get businessDescriptionField;
+
+  /// No description provided for @businessAddressField.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get businessAddressField;
+
+  /// No description provided for @businessPhoneField.
+  ///
+  /// In en, this message translates to:
+  /// **'Business phone'**
+  String get businessPhoneField;
+
+  /// No description provided for @businessCategoryField.
+  ///
+  /// In en, this message translates to:
+  /// **'Business category'**
+  String get businessCategoryField;
+
+  /// No description provided for @saveBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Save business'**
+  String get saveBusiness;
+
+  /// No description provided for @createBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Create business'**
+  String get createBusiness;
+
+  /// No description provided for @businessSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Business saved.'**
+  String get businessSaved;
+
+  /// No description provided for @businessCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Business created.'**
+  String get businessCreated;
+
+  /// No description provided for @businessNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a business name.'**
+  String get businessNameRequired;
+
+  /// No description provided for @businessSetupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a business profile before managing its queue.'**
+  String get businessSetupHint;
+
+  /// No description provided for @serviceNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Service name'**
+  String get serviceNameField;
+
+  /// No description provided for @serviceDurationField.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected duration (minutes)'**
+  String get serviceDurationField;
+
+  /// No description provided for @addService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add service'**
+  String get addService;
+
+  /// No description provided for @editService.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit service'**
+  String get editService;
+
+  /// No description provided for @saveService.
+  ///
+  /// In en, this message translates to:
+  /// **'Save service'**
+  String get saveService;
+
+  /// No description provided for @serviceNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a service name.'**
+  String get serviceNameRequired;
+
+  /// No description provided for @serviceDurationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an expected duration.'**
+  String get serviceDurationRequired;
+
+  /// No description provided for @serviceDurationInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration must be a positive whole number.'**
+  String get serviceDurationInvalid;
+
+  /// No description provided for @serviceSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Service saved.'**
+  String get serviceSaved;
+
+  /// No description provided for @serviceDeactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Service deactivated.'**
+  String get serviceDeactivated;
+
+  /// No description provided for @noManagedServices.
+  ///
+  /// In en, this message translates to:
+  /// **'No services yet. Add one so customers can join.'**
+  String get noManagedServices;
+
+  /// No description provided for @serviceActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get serviceActive;
+
+  /// No description provided for @deactivateServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deactivate this service?'**
+  String get deactivateServiceTitle;
+
+  /// No description provided for @deactivateServiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers will no longer be able to select it. Existing tickets are kept.'**
+  String get deactivateServiceBody;
+
+  /// No description provided for @queueUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue updated.'**
+  String get queueUpdated;
+
+  /// No description provided for @ticketUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket updated.'**
+  String get ticketUpdated;
+
+  /// No description provided for @queueActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the queue. Refresh and try again.'**
+  String get queueActionFailed;
+
+  /// No description provided for @ticketActionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the ticket. Refresh and try again.'**
+  String get ticketActionFailed;
+
+  /// No description provided for @nowServingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Now serving'**
+  String get nowServingTitle;
+
+  /// No description provided for @calledAtCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'Called to the counter'**
+  String get calledAtCounter;
+
+  /// No description provided for @nextUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up'**
+  String get nextUpTitle;
+
+  /// No description provided for @waitingListTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting list'**
+  String get waitingListTitle;
+
+  /// No description provided for @noActiveTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'No ticket is at the counter.'**
+  String get noActiveTicket;
+
+  /// No description provided for @noWaitingTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'No one is waiting.'**
+  String get noWaitingTickets;
+
+  /// No description provided for @waitingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting: {count}'**
+  String waitingCount(int count);
+
+  /// No description provided for @openQueueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openQueueAction;
+
+  /// No description provided for @pauseQueueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseQueueAction;
+
+  /// No description provided for @resumeQueueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get resumeQueueAction;
+
+  /// No description provided for @closeQueueAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeQueueAction;
+
+  /// No description provided for @callNextAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Call next'**
+  String get callNextAction;
+
+  /// No description provided for @startServingAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Start serving'**
+  String get startServingAction;
+
+  /// No description provided for @completeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get completeAction;
+
+  /// No description provided for @noShowAction.
+  ///
+  /// In en, this message translates to:
+  /// **'No-show'**
+  String get noShowAction;
+
+  /// No description provided for @addWalkInAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add walk-in'**
+  String get addWalkInAction;
+
+  /// No description provided for @closeQueueConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close this queue?'**
+  String get closeQueueConfirmTitle;
+
+  /// No description provided for @closeQueueConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting and called tickets will expire. A serving ticket can still be completed.'**
+  String get closeQueueConfirmBody;
+
+  /// No description provided for @completeConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete this service?'**
+  String get completeConfirmTitle;
+
+  /// No description provided for @completeConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This records the service duration and finishes the ticket.'**
+  String get completeConfirmBody;
+
+  /// No description provided for @noShowConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark this ticket as a no-show?'**
+  String get noShowConfirmTitle;
+
+  /// No description provided for @noShowConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This ticket will leave the active queue.'**
+  String get noShowConfirmBody;
+
+  /// No description provided for @confirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirmAction;
+
+  /// No description provided for @cancelAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelAction;
+
+  /// No description provided for @walkInDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a walk-in'**
+  String get walkInDialogTitle;
+
+  /// No description provided for @walkInNameField.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer name'**
+  String get walkInNameField;
+
+  /// No description provided for @walkInNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a customer name.'**
+  String get walkInNameRequired;
+
+  /// No description provided for @selectService.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a service'**
+  String get selectService;
+
+  /// No description provided for @walkInAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Walk-in added.'**
+  String get walkInAdded;
+
+  /// No description provided for @walkInNeedsService.
+  ///
+  /// In en, this message translates to:
+  /// **'Add an active service before adding a walk-in.'**
+  String get walkInNeedsService;
+
+  /// No description provided for @serviceDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String serviceDuration(int minutes);
 }
 
 class _AppLocalizationsDelegate
