@@ -35,6 +35,16 @@ remain pending their Flutter implementation phase.
 
 ## Reports and admin triage
 
+## Phase 2 customer discovery and ticket
+
+| Feature | Scenario | Expected result | Test/status |
+|---|---|---|---|
+| Discovery | Loading, empty, paused, error/retry, search and category filter | States and filters render with localized labels and retry behavior | `mobile/test/features/discovery/discovery_screen_test.dart` — 6 focused tests passed |
+| Discovery | Result metadata and category semantics | Nearby count, near-you metadata, and category icon semantics use localized strings | `mobile/test/features/discovery/discovery_screen_test.dart` — `shows localized result metadata and category semantics` passed |
+| Ticket | Join flow and live ticket facts | Customer joins a service and sees ticket number, position, ahead count, ETA range, and connection state | `mobile/test/features/ticket/ticket_flow_test.dart` — focused suite passed |
+| Ticket | Realtime update, reconnect, cancel, terminal state, Urdu and 200% scale | Newer queue events refresh once, reconnect refetches, terminal tickets cannot cancel, and layout remains localized/accesssible | `mobile/test/features/ticket/ticket_flow_test.dart`, `mobile/test/features/realtime/realtime_provider_test.dart` — passed |
+| Customer regression | Auth and shared Ceramic & Jade controls | Phase 1 auth, localization, theme, and shared widget behavior remain green | `mobile/test/features/auth`, `mobile/test/core/l10n`, `mobile/test/core/theme`, `mobile/test/shared/widgets` — 25 tests passed |
+
 ## Reminders
 
 | Layer | Scenario | Expected result | Test/status |

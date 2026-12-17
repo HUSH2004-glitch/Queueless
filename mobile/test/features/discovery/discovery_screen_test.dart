@@ -113,6 +113,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.lastCategory, 'CLINIC');
   });
+
+  testWidgets('shows localized result metadata and category semantics', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      discoveryApp(
+        FakeDiscoveryRepository(businesses: [fakeBusiness(distanceKm: 1.2)]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 businesses nearby'), findsOneWidget);
+    expect(find.text('Near you'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Barber')), findsAtLeastNWidgets(1));
+    semantics.dispose();
+  });
 }
 
 class _PendingDiscoveryRepository extends FakeDiscoveryRepository {

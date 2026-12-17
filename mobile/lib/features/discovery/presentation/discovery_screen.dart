@@ -6,6 +6,7 @@ import 'package:mobile/core/l10n/localized_text.dart';
 import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
+import 'package:mobile/core/theme/neumorphism.dart';
 import 'package:mobile/core/theme/tokens.dart';
 import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/discovery/data/business.dart';
@@ -17,7 +18,6 @@ import 'package:mobile/shared/widgets/loading_state.dart';
 import 'package:mobile/shared/widgets/neu_app_bar.dart';
 import 'package:mobile/shared/widgets/neu_button.dart';
 import 'package:mobile/shared/widgets/neu_chip.dart';
-import 'package:mobile/shared/widgets/neu_pill.dart';
 import 'package:mobile/shared/widgets/neu_search_field.dart';
 import 'package:mobile/shared/widgets/neu_surface.dart';
 import 'package:mobile/shared/widgets/status_dot.dart';
@@ -84,11 +84,18 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
                   strings.discoverTitle,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
+                const SizedBox(height: NeuSpacing.s4),
+                Text(
+                  strings.discoverDescription,
+                  style: Theme.of(context).textTheme.bodyLarge
+                      ?.copyWith(color: QueuelessTokens.of(context).muted),
+                ),
                 const SizedBox(height: NeuSpacing.s12),
                 NeuSearchField(
                   key: const Key('businessSearchField'),
                   controller: _queryController,
                   hintText: strings.searchBusinesses,
+                  onChanged: _applyQuery,
                   onSubmitted: _applyQuery,
                   onCleared: () => _applyQuery(''),
                 ),
@@ -156,21 +163,62 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
                           SizedBox(height: 260, child: EmptyState()),
                         ],
                       )
-                    : ListView.separated(
+                    : ListView(
                         key: const Key('businessResults'),
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.all(NeuSpacing.s16),
-                        itemCount: businesses.length,
-                        separatorBuilder: (context, index) =>
-                            const SizedBox(height: NeuSpacing.s16),
-                        itemBuilder: (context, index) => _BusinessCard(
-                          business: businesses[index],
-                          locale: locale,
-                          useUrduNumerals: useUrduNumerals,
-                          onTap: () => context.push(
-                            '$businessPath/${businesses[index].id}',
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  formatLocaleDigits(
+                                    strings.businessesNearby(businesses.length),
+                                    locale: locale,
+                                    useUrduNumerals: useUrduNumerals,
+                                  ),
+                                  style: Theme.of(context).textTheme.bodyLarge
+                                      ?.copyWith(
+                                        color: QueuelessTokens.of(context)
+                                            .muted,
+                                      ),
+                                ),
+                              ),
+                              if (businesses.any(
+                                (business) => business.distanceKm != null,
+                              ))
+                                Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.near_me_outlined,
+                                      size: 18,
+                                      color: QueuelessTokens.of(context).muted,
+                                    ),
+                                    const SizedBox(width: NeuSpacing.s4),
+                                    Text(strings.nearYou),
+                                  ],
+                                ),
+                            ],
                           ),
-                        ),
+                          const SizedBox(height: NeuSpacing.s12),
+                          for (
+                            var index = 0;
+                            index < businesses.length;
+                            index++
+                          ) ...[
+                            _BusinessCard(
+                              business: businesses[index],
+                              locale: locale,
+                              useUrduNumerals: useUrduNumerals,
+                              onTap: () => context.push(
+                                '$businessPath/${businesses[index].id}',
+                              ),
+                            ),
+                            if (index < businesses.length - 1)
+                              const SizedBox(height: NeuSpacing.s16),
+                          ],
+                        ],
                       ),
               ),
             ),
@@ -219,10 +267,25 @@ class _BusinessCard extends StatelessWidget {
 
     final statusTone = isOpen
         ? StatusDotTone.success
-        : (isPaused ? StatusDotTone.warning : StatusDotTone.danger);
+        : (isPaused
+              ? StatusDotTone.warning
+              : (business.queueStatus == 'CLOSED'
+                    ? StatusDotTone.danger
+                    : StatusDotTone.muted));
     final statusText = isOpen
         ? strings.queueOpen
-        : (isPaused ? strings.queuePaused : strings.queueClosed);
+        : (isPaused
+              ? strings.queuePaused
+              : (business.queueStatus == 'CLOSED'
+                    ? strings.queueClosed
+                    : strings.queueStatus));
+    final statusColor = isOpen
+        ? tokens.success
+        : (isPaused
+              ? tokens.warning
+              : (business.queueStatus == 'CLOSED'
+                    ? tokens.danger
+                    : tokens.muted));
 
     final metaParts = <String>[
       _categoryLabel(strings, business.category),
@@ -250,25 +313,39 @@ class _BusinessCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  Semantics(
+                    label: strings.categoryIconLabel(
+                      _categoryLabel(strings, business.category),
+                    ),
+                    child: NeuSurface(
+                      variant: NeuSurfaceVariant.inset,
+                      borderRadius: NeuRadii.button,
+                      width: 56,
+                      height: 56,
+                      child: Center(
+                        child: Icon(
+                          _categoryIcon(business.category),
+                          color: tokens.accent,
+                          size: 26,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: NeuSpacing.s12),
                   Expanded(
                     child: Text(
                       localizedText(
                         english: business.name,
                         urdu: business.nameUr,
-                        languageCode: Localizations.localeOf(context).languageCode,
+                        languageCode: Localizations.localeOf(context)
+                            .languageCode,
                       ),
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(width: NeuSpacing.s8),
-                  NeuPill(
-                    label: statusText,
-                    textColor: isOpen
-                        ? tokens.success
-                        : (isPaused ? tokens.warning : tokens.danger),
-                    leading: StatusDot(tone: statusTone, size: 8),
-                  ),
+                  StatusDot(tone: statusTone, size: 10),
                 ],
               ),
               const SizedBox(height: NeuSpacing.s8),
@@ -277,13 +354,29 @@ class _BusinessCard extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall
                     ?.copyWith(color: tokens.muted),
               ),
-              const SizedBox(height: NeuSpacing.s16),
-              NeuButton(
-                label: isOpen ? strings.joinQueue : strings.viewAction,
-                variant: isOpen
-                    ? NeuButtonVariant.primary
-                    : NeuButtonVariant.secondary,
-                onPressed: onTap,
+              Divider(color: tokens.border),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      statusText,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 150,
+                    child: NeuButton(
+                      label: isOpen ? strings.joinQueue : strings.viewAction,
+                      variant: isOpen
+                          ? NeuButtonVariant.primary
+                          : NeuButtonVariant.secondary,
+                      onPressed: onTap,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -291,4 +384,15 @@ class _BusinessCard extends StatelessWidget {
       ),
     );
   }
+}
+
+IconData _categoryIcon(String category) {
+  return switch (category) {
+    'BARBER' => Icons.content_cut_rounded,
+    'SALON' => Icons.storefront_outlined,
+    'CLINIC' => Icons.local_hospital_outlined,
+    'REPAIR' => Icons.build_outlined,
+    'GOVERNMENT' => Icons.account_balance_outlined,
+    _ => Icons.category_outlined,
+  };
 }

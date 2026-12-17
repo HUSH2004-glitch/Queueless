@@ -109,7 +109,10 @@ class FakeDiscoveryRepository implements DiscoveryRepository {
   }
 }
 
-BusinessSummary fakeBusiness({String queueStatus = 'OPEN'}) {
+BusinessSummary fakeBusiness({
+  String queueStatus = 'OPEN',
+  double? distanceKm,
+}) {
   return BusinessSummary(
     id: 'business-1',
     queueId: 'queue-1',
@@ -118,6 +121,7 @@ BusinessSummary fakeBusiness({String queueStatus = 'OPEN'}) {
     isActive: true,
     address: 'Main Street',
     queueStatus: queueStatus,
+    distanceKm: distanceKm,
   );
 }
 

@@ -22,12 +22,14 @@ import 'package:mobile/shared/widgets/error_state.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
 import 'package:mobile/shared/widgets/neu_app_bar.dart';
 import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_icon_button.dart';
 import 'package:mobile/shared/widgets/neu_pill.dart';
 import 'package:mobile/shared/widgets/neu_surface.dart';
 import 'package:mobile/shared/widgets/position_dial.dart';
 import 'package:mobile/shared/widgets/queue_connection_indicator.dart';
 import 'package:mobile/shared/widgets/status_dot.dart';
 import 'package:mobile/shared/widgets/ticket_plate.dart';
+import 'package:mobile/shared/widgets/help_sheet.dart';
 
 class TicketDetailsScreen extends ConsumerStatefulWidget {
   const TicketDetailsScreen({required this.ticketId, super.key});
@@ -206,7 +208,8 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
                   Center(
                     child: PositionDial(
                       position: ticket.position!,
-                      total: ticket.position! + ticket.ahead + 4,
+                      size: 242,
+                      progress: ticket.status == 'WAITING' ? 0.35 : 1.0,
                       positionLabel: strings.positionCaps,
                       etaText: etaEstimateLabel,
                       semanticsLabel: strings.ticketFactSemantics(
@@ -217,32 +220,46 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
                   ),
                 ],
                 const SizedBox(height: NeuSpacing.s20),
-                NeuSurface(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: NeuSpacing.s16,
-                    vertical: NeuSpacing.s12,
-                  ),
-                  child: Row(
-                    children: [
-                      const StatusDot(tone: StatusDotTone.success, size: 10),
-                      const SizedBox(width: NeuSpacing.s12),
-                      Expanded(
-                        child: Text(
-                          strings.reminderArmed(
-                            (ref.watch(profilePreferencesProvider).asData?.value ?? UserPreferences.defaults).reminderMinutes.join(' and '),
+                if ((ref.watch(profilePreferencesProvider).asData?.value ??
+                            UserPreferences.defaults)
+                        .remindersEnabled &&
+                    (ref.watch(profilePreferencesProvider).asData?.value ??
+                            UserPreferences.defaults)
+                        .reminderMinutes
+                        .isNotEmpty) ...[
+                  NeuSurface(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: NeuSpacing.s16,
+                      vertical: NeuSpacing.s12,
+                    ),
+                    child: Row(
+                      children: [
+                        const StatusDot(tone: StatusDotTone.success, size: 10),
+                        const SizedBox(width: NeuSpacing.s12),
+                        Expanded(
+                          child: Text(
+                            strings.reminderArmed(
+                              (ref
+                                          .watch(profilePreferencesProvider)
+                                          .asData
+                                          ?.value ??
+                                      UserPreferences.defaults)
+                                  .reminderMinutes
+                                  .join(' and '),
+                            ),
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: tokens.text,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.0,
+                                ),
                           ),
-                          style: Theme.of(context).textTheme.labelMedium
-                              ?.copyWith(
-                                color: tokens.text,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1.0,
-                              ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(height: NeuSpacing.s12),
+                  const SizedBox(height: NeuSpacing.s12),
+                ],
                 Wrap(
                   spacing: NeuSpacing.s12,
                   runSpacing: NeuSpacing.s8,
@@ -287,6 +304,29 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: NeuSpacing.s16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        strings.ticketHelpBody,
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: tokens.muted),
+                      ),
+                    ),
+                    const SizedBox(width: NeuSpacing.s8),
+                    NeuIconButton(
+                      tooltip: strings.helpTitle,
+                      icon: Icons.help_outline_rounded,
+                      onPressed: () => HelpSheet.show(
+                        context: context,
+                        title: strings.helpTitle,
+                        message: strings.ticketHelpBody,
+                        closeLabel: strings.closeAction,
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: NeuSpacing.s16),
                 NeuButton(
                   key: const Key('reportTicketProblemButton'),

@@ -48,6 +48,7 @@ CUSTOMER, BUSINESS_OWNER, STAFF, ADMIN (seeded manually).
 - Localization follow-up: added ARB parity/placeholder and feature literal-string tests, device-language initialization with persisted EN/UR selection, stable `{code, detail, params}` backend error envelopes, nullable Urdu business/service fields, owner Urdu forms, localized display fallback, and the reviewed term glossary in `docs/glossary.md`. Migration `9325e654660a` was generated, shown, and applied.
 - Accessibility follow-up: Simple mode now persists locally before login and syncs after login, is reachable from auth/customer/owner/admin entry points, offers first launch guidance, enforces 56dp targets and 1.3x minimum scale, replaces the ticket dial with plain position/ETA text, and stops/deduplicates TTS announcements. Minimal gallery goldens were refreshed.
 - Phase 1 UI redesign checkpoint: selected `01_Ceramic_Jade` + `01_Ceramic_Jade_Playful`, wired the real runtime logo into shared/auth UI, reconciled Ceramic & Jade Light/Dark/Simple tokens, restored tracked test fonts required by golden loading, and verified 71 Flutter tests plus a successful web build. Details and unverified manual checks are in `docs/ui-redesign-progress.md`.
+- Phase 2 UI redesign checkpoint: reused the Ceramic & Jade primitives for customer Discovery and Live Ticket, added localized result metadata/category semantics, real position/ETA presentation, preference-driven reminder visibility, and ETA guidance/help while preserving the existing WebSocket and ticket lifecycle behavior. Full Flutter verification reports 72 passed and the web build succeeds; details and manual-review limits are in `docs/ui-redesign-progress.md`.
 
 ## 5. In progress
 Admin console foundation and v1 in-process reminder scheduling are implemented. Reminder jobs, schedule versions, preference validation, queue rescheduling, SKIP LOCKED worker retries, Flutter settings, and ticket reminder state are present. Admin report inbox/detail, announcements, notification bell data, focused Flutter reminder tests, and manual visual comparison remain.
@@ -71,11 +72,11 @@ backend/.env (never committed): DATABASE_URL, JWT_SECRET, ENV, CORS_ORIGINS. Tes
 docs/dev-guide.md Part 1–4.
 
 ## 12. Current phase
-Phase 1 Ceramic & Jade branding/auth checkpoint is complete. The focused Phase 1 suite reports 23 passed; the full Flutter suite reports 71 passed; the three design-gallery goldens were regenerated from the rendered widgets and pass; the web build completed. `flutter analyze` reports no errors but exits with 40 existing warnings/info. See `docs/ui-redesign-progress.md` for the exact evidence and manual-review limits.
+Phase 2 Ceramic & Jade customer Discovery/Live Ticket checkpoint is complete. The focused Discovery/Ticket suite reports 15 passed; the auth/l10n/theme/shared regression set reports 25 passed; the full Flutter suite reports 72 passed; and the web build completed. `flutter analyze` reports no errors but exits with 40 existing warnings/info. See `docs/ui-redesign-progress.md` for the exact evidence and manual-review limits.
 
 ## 13. EXACT NEXT TASK
-1. Owner reviews and stages the Phase 1 diff, then creates the checkpoint commit.
-2. After the checkpoint, start Phase 2 only: Ceramic & Jade Discover and Live Ticket, preserving auth and shared branding foundations.
+1. Owner reviews and stages the Phase 2 diff, then creates the checkpoint commit.
+2. After that checkpoint, start Phase 3 only: Ceramic & Jade owner/platform surfaces.
 
 ## 14. Notes
 - UTC in DB; UI shows Asia/Karachi.

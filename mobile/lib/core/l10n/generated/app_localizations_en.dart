@@ -151,6 +151,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discoverTitle => 'Discover businesses';
 
   @override
+  String get discoverDescription =>
+      'Find nearby services and join a virtual queue.';
+
+  @override
+  String businessesNearby(int count) {
+    return '$count businesses nearby';
+  }
+
+  @override
+  String get nearYou => 'Near you';
+
+  @override
+  String categoryIconLabel(String category) {
+    return '$category category';
+  }
+
+  @override
   String get searchBusinesses => 'Search by business name';
 
   @override
@@ -835,6 +852,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpTitle => 'Help';
+
+  @override
+  String get ticketHelpBody =>
+      'Your position is based on the people ahead of you. The estimated wait uses recent service times and can change as the queue moves.';
 
   @override
   String get closeAction => 'Close';

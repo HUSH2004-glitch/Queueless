@@ -362,6 +362,30 @@ abstract class AppLocalizations {
   /// **'Discover businesses'**
   String get discoverTitle;
 
+  /// No description provided for @discoverDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Find nearby services and join a virtual queue.'**
+  String get discoverDescription;
+
+  /// No description provided for @businessesNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} businesses nearby'**
+  String businessesNearby(int count);
+
+  /// No description provided for @nearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Near you'**
+  String get nearYou;
+
+  /// No description provided for @categoryIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} category'**
+  String categoryIconLabel(String category);
+
   /// No description provided for @searchBusinesses.
   ///
   /// In en, this message translates to:
@@ -1627,6 +1651,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help'**
   String get helpTitle;
+
+  /// No description provided for @ticketHelpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your position is based on the people ahead of you. The estimated wait uses recent service times and can change as the queue moves.'**
+  String get ticketHelpBody;
 
   /// No description provided for @closeAction.
   ///

@@ -149,6 +149,23 @@ class AppLocalizationsUr extends AppLocalizations {
   String get discoverTitle => 'کاروبار تلاش کریں';
 
   @override
+  String get discoverDescription =>
+      'قریب دستیاب خدمات دیکھیں اور قطار میں شامل ہوں۔';
+
+  @override
+  String businessesNearby(int count) {
+    return 'قریب $count کاروبار';
+  }
+
+  @override
+  String get nearYou => 'آپ کے قریب';
+
+  @override
+  String categoryIconLabel(String category) {
+    return '$category کی قسم';
+  }
+
+  @override
   String get searchBusinesses => 'کاروبار کے نام سے تلاش کریں';
 
   @override
@@ -830,6 +847,10 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get helpTitle => 'مدد';
+
+  @override
+  String get ticketHelpBody =>
+      'آپ کی جگہ آپ سے آگے موجود افراد کی بنیاد پر ہے۔ انتظار کا اندازہ حالیہ سروس کے اوقات سے بنتا ہے اور قطار کے ساتھ بدل سکتا ہے۔';
 
   @override
   String get closeAction => 'بند کریں';
