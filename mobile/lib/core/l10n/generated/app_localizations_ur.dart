@@ -274,7 +274,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get statusCancelled => 'منسوخ';
 
   @override
-  String get statusNoShow => 'حاضر نہیں ہوئے';
+  String get statusNoShow => 'نہیں آئے';
 
   @override
   String get statusExpired => 'میعاد ختم';
@@ -319,6 +319,76 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get profileEmail => 'ای میل';
+
+  @override
+  String get accessibilityTitle => 'رسائی کی سہولتیں';
+
+  @override
+  String get accessibilityIntro =>
+      'متن، تضاد، بٹن اور ٹکٹ کی آواز سے اطلاع اپنی ضرورت کے مطابق کریں۔';
+
+  @override
+  String get accessibilitySettings => 'رسائی کی ترتیبات';
+
+  @override
+  String get accessibilitySettingsSaved => 'رسائی کی ترتیبات محفوظ ہو گئیں۔';
+
+  @override
+  String get textScaleLabel => 'متن کا سائز';
+
+  @override
+  String get textScaleHelp => '100% سے 200% تک سائز منتخب کریں۔';
+
+  @override
+  String textScaleValue(int percentage) {
+    return '$percentage%';
+  }
+
+  @override
+  String get highContrastLabel => 'زیادہ واضح تضاد';
+
+  @override
+  String get highContrastHelp => 'واضح فرق کے لیے رنگوں کا تضاد بڑھائیں۔';
+
+  @override
+  String get largeButtonsLabel => 'بڑے بٹن';
+
+  @override
+  String get largeButtonsHelp =>
+      'زیادہ اونچائی اور بڑے ٹچ ایریا والے بٹن استعمال کریں۔';
+
+  @override
+  String get announcementFrequencyLabel => 'ٹکٹ کی آواز سے اطلاع';
+
+  @override
+  String get announcementsOff => 'بند';
+
+  @override
+  String get announceOnceWhenCalled => 'بلائے جانے پر ایک بار';
+
+  @override
+  String get saveAccessibilitySettings => 'رسائی کی ترتیبات محفوظ کریں';
+
+  @override
+  String get yourTurnIsNext => 'اب آپ کی باری ہے';
+
+  @override
+  String get speechUnavailable => 'اس آلے پر آواز سے اطلاع نہیں چل سکی۔';
+
+  @override
+  String ticketFactSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String ticketSummarySemantics(String ticket, String status) {
+    return '$ticket، $status';
+  }
+
+  @override
+  String queueStatusSemantics(String status) {
+    return 'قطار کی حالت: $status';
+  }
 
   @override
   String get ownerQueueTab => 'قطار';
@@ -423,6 +493,18 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ticketUpdated => 'ٹکٹ اپ ڈیٹ ہو گیا۔';
 
   @override
+  String get connectionLive => 'براہ راست';
+
+  @override
+  String get connectionConnecting => 'کنکشن ہو رہا ہے';
+
+  @override
+  String get connectionOffline => 'آف لائن';
+
+  @override
+  String get reconnecting => 'دوبارہ کنکشن ہو رہا ہے…';
+
+  @override
   String get queueActionFailed =>
       'قطار اپ ڈیٹ نہیں ہو سکی۔ تازہ معلومات لے کر دوبارہ کوشش کریں۔';
 
@@ -475,7 +557,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get completeAction => 'مکمل کریں';
 
   @override
-  String get noShowAction => 'غیر حاضر';
+  String get noShowAction => 'نہیں آئے';
 
   @override
   String get addWalkInAction => 'واک اِن شامل کریں';
@@ -495,7 +577,7 @@ class AppLocalizationsUr extends AppLocalizations {
       'خدمت کا دورانیہ ریکارڈ ہو گا اور ٹکٹ مکمل ہو جائے گا۔';
 
   @override
-  String get noShowConfirmTitle => 'کیا اس ٹکٹ کو غیر حاضر نشان زد کریں؟';
+  String get noShowConfirmTitle => 'کیا اس ٹکٹ کو نہیں آئے نشان زد کریں؟';
 
   @override
   String get noShowConfirmBody => 'یہ ٹکٹ فعال قطار سے نکل جائے گا۔';
@@ -529,4 +611,195 @@ class AppLocalizationsUr extends AppLocalizations {
   String serviceDuration(int minutes) {
     return '$minutes منٹ';
   }
+
+  @override
+  String get themeModeLight => 'روشن';
+
+  @override
+  String get themeModeDark => 'تاریک';
+
+  @override
+  String get themeModeSystem => 'سسٹم';
+
+  @override
+  String get themeModeMinimal => 'سادہ';
+
+  @override
+  String get switchThemeToDark => 'تاریک موڈ پر جائیں';
+
+  @override
+  String get switchThemeToLight => 'روشن موڈ پر جائیں';
+
+  @override
+  String get devGalleryTitle => 'ڈیزائن سسٹم گیلری';
+
+  @override
+  String get positionCaps => 'پوزیشن';
+
+  @override
+  String get nowServingCaps => 'اب خدمت جاری';
+
+  @override
+  String get nextCaps => 'اگلا';
+
+  @override
+  String get ticketCaps => 'ٹکٹ';
+
+  @override
+  String get clearSearch => 'تلاش صاف کریں';
+
+  @override
+  String get galleryTokensSection => 'ٹوکنز اور موڈز';
+
+  @override
+  String get galleryButtonsSection => 'بٹن اور پلز';
+
+  @override
+  String get galleryInputsSection => 'تلاش، چپس اور سوئچ';
+
+  @override
+  String get galleryTicketSection => 'ٹکٹ پلیٹ، ڈائل اور ایل ای ڈی';
+
+  @override
+  String get galleryNavSection => 'نیچے نیویگیشن';
+
+  @override
+  String get oneHourAlertArmed => '1 گھنٹے کا الرٹ فعال';
+
+  @override
+  String peopleAheadCaps(int count) {
+    return 'آگے افراد: $count';
+  }
+
+  @override
+  String rangeCaps(String min, String max) {
+    return 'ممکنہ وقت: $min–$max منٹ';
+  }
+
+  @override
+  String get leaveQueue => 'قطار چھوڑیں';
+
+  @override
+  String estimatedWaitShort(String minutes) {
+    return 'متوقع انتظار: ~$minutes منٹ';
+  }
+
+  @override
+  String get liveBadge => 'براہ راست';
+
+  @override
+  String openWaitLabel(String minutes) {
+    return 'کھلی · $minutes منٹ انتظار';
+  }
+
+  @override
+  String get viewAction => 'دیکھیں';
+
+  @override
+  String get saveProfile => 'محفوظ کریں';
+
+  @override
+  String get profileSaved => 'پروفائل محفوظ ہو گیا۔';
+
+  @override
+  String get savingLabel => 'محفوظ ہو رہا ہے…';
+
+  @override
+  String get phoneFieldLabel => 'فون';
+
+  @override
+  String get phoneInvalid => 'درست فون نمبر درج کریں (7 سے 32 حروف)۔';
+
+  @override
+  String get fullNameTooShort => 'کم از کم 2 حروف درج کریں۔';
+
+  @override
+  String get appearanceSection => 'ظاہری شکل';
+
+  @override
+  String get accessibilitySection => 'رسائی کی سہولتیں';
+
+  @override
+  String get accountSection => 'اکاؤنٹ';
+
+  @override
+  String get themeLabel => 'تھیم';
+
+  @override
+  String get minimalModeLabel => 'سادہ موڈ';
+
+  @override
+  String get minimalModeHelp => 'واضح بارڈر، بڑے بٹن اور بغیر اینیمیشن کے۔';
+
+  @override
+  String get reduceMotionLabel => 'حرکت کم کریں';
+
+  @override
+  String get reduceMotionHelp => 'اسکرین اور ڈائل کی اینیمیشن بند کریں۔';
+
+  @override
+  String get urduNumeralsLabel => 'اردو اعداد';
+
+  @override
+  String get urduNumeralsHelp => 'اردو زبان میں اردو ہندسے (۰-۹) دکھائیں۔';
+
+  @override
+  String get voiceEnabledLabel => 'آواز سے اطلاع';
+
+  @override
+  String get voiceFrequencyLabel => 'اطلاع کی تعداد';
+
+  @override
+  String get voiceEveryChange => 'ہر تبدیلی پر';
+
+  @override
+  String get livePreviewTitle => 'متن کا پیش نظارہ';
+
+  @override
+  String get livePreviewBody =>
+      'متوقع انتظار 12 منٹ — قطار میں آپ کی باری قریب ہے۔';
+
+  @override
+  String get changePasswordTitle => 'پاس ورڈ تبدیل کریں';
+
+  @override
+  String get currentPasswordLabel => 'موجودہ پاس ورڈ';
+
+  @override
+  String get newPasswordLabel => 'نیا پاس ورڈ';
+
+  @override
+  String get changePasswordButton => 'پاس ورڈ اپ ڈیٹ کریں';
+
+  @override
+  String get passwordChangedSuccess => 'پاس ورڈ اپ ڈیٹ ہو گیا۔';
+
+  @override
+  String get wrongCurrentPassword => 'موجودہ پاس ورڈ درست نہیں ہے۔';
+
+  @override
+  String get signOutConfirmTitle => 'QueueLess سے سائن آؤٹ کریں؟';
+
+  @override
+  String get signOutConfirmBody =>
+      'ٹکٹ دیکھنے کے لیے دوبارہ سائن اِن کرنا ہوگا۔';
+
+  @override
+  String get preferencesSaved => 'ترتیبات محفوظ ہو گئیں۔';
+
+  @override
+  String get preferencesSaveFailed =>
+      'ترتیبات محفوظ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get backLabel => 'واپس';
+
+  @override
+  String get helpTitle => 'مدد';
+
+  @override
+  String get closeAction => 'بند کریں';
+
+  @override
+  String get undoAction => 'واپس کریں';
 }

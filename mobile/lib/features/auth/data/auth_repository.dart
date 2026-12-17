@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/network/api_client.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
 import 'package:mobile/features/auth/data/user_profile.dart';
 
 final authRepositoryProvider = Provider<AuthRepository>((ref) {
@@ -22,6 +23,9 @@ abstract interface class AuthRepository {
     String? phone,
   });
   Future<UserProfile> updateLanguage(String language);
+  Future<UserProfile> updateAccessibilityPreferences(
+    AccessibilityPreferences preferences,
+  );
   Future<void> logout();
 }
 
@@ -91,6 +95,17 @@ class ApiAuthRepository implements AuthRepository {
     final response = await _apiClient.patch(
       'users/me',
       data: {'language': language},
+    );
+    return UserProfile.fromJson(response);
+  }
+
+  @override
+  Future<UserProfile> updateAccessibilityPreferences(
+    AccessibilityPreferences preferences,
+  ) async {
+    final response = await _apiClient.patch(
+      'users/me',
+      data: {'accessibility_preferences': preferences.toJson()},
     );
     return UserProfile.fromJson(response);
   }

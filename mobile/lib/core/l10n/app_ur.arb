@@ -114,7 +114,7 @@
   "statusServing": "خدمت جاری ہے",
   "statusCompleted": "مکمل",
   "statusCancelled": "منسوخ",
-  "statusNoShow": "حاضر نہیں ہوئے",
+  "statusNoShow": "نہیں آئے",
   "statusExpired": "میعاد ختم",
   "cancelTicket": "ٹکٹ منسوخ کریں",
   "cancelTicketTitle": "کیا یہ ٹکٹ منسوخ کریں؟",
@@ -129,6 +129,60 @@
   "profileLanguage": "زبان",
   "profileName": "نام",
   "profileEmail": "ای میل",
+  "accessibilityTitle": "رسائی کی سہولتیں",
+  "accessibilityIntro": "متن، تضاد، بٹن اور ٹکٹ کی آواز سے اطلاع اپنی ضرورت کے مطابق کریں۔",
+  "accessibilitySettings": "رسائی کی ترتیبات",
+  "accessibilitySettingsSaved": "رسائی کی ترتیبات محفوظ ہو گئیں۔",
+  "textScaleLabel": "متن کا سائز",
+  "textScaleHelp": "100% سے 200% تک سائز منتخب کریں۔",
+  "textScaleValue": "{percentage}%",
+  "@textScaleValue": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "highContrastLabel": "زیادہ واضح تضاد",
+  "highContrastHelp": "واضح فرق کے لیے رنگوں کا تضاد بڑھائیں۔",
+  "largeButtonsLabel": "بڑے بٹن",
+  "largeButtonsHelp": "زیادہ اونچائی اور بڑے ٹچ ایریا والے بٹن استعمال کریں۔",
+  "announcementFrequencyLabel": "ٹکٹ کی آواز سے اطلاع",
+  "announcementsOff": "بند",
+  "announceOnceWhenCalled": "بلائے جانے پر ایک بار",
+  "saveAccessibilitySettings": "رسائی کی ترتیبات محفوظ کریں",
+  "yourTurnIsNext": "اب آپ کی باری ہے",
+  "speechUnavailable": "اس آلے پر آواز سے اطلاع نہیں چل سکی۔",
+  "ticketFactSemantics": "{label}: {value}",
+  "@ticketFactSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketSummarySemantics": "{ticket}، {status}",
+  "@ticketSummarySemantics": {
+    "placeholders": {
+      "ticket": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "queueStatusSemantics": "قطار کی حالت: {status}",
+  "@queueStatusSemantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "ownerQueueTab": "قطار",
   "ownerBusinessTab": "کاروبار",
   "ownerQueueTitle": "قطار کا ڈیش بورڈ",
@@ -162,6 +216,10 @@
   "deactivateServiceBody": "صارفین اسے منتخب نہیں کر سکیں گے۔ موجودہ ٹکٹ محفوظ رہیں گے۔",
   "queueUpdated": "قطار اپ ڈیٹ ہو گئی۔",
   "ticketUpdated": "ٹکٹ اپ ڈیٹ ہو گیا۔",
+  "connectionLive": "براہ راست",
+  "connectionConnecting": "کنکشن ہو رہا ہے",
+  "connectionOffline": "آف لائن",
+  "reconnecting": "دوبارہ کنکشن ہو رہا ہے…",
   "queueActionFailed": "قطار اپ ڈیٹ نہیں ہو سکی۔ تازہ معلومات لے کر دوبارہ کوشش کریں۔",
   "ticketActionFailed": "ٹکٹ اپ ڈیٹ نہیں ہو سکا۔ تازہ معلومات لے کر دوبارہ کوشش کریں۔",
   "nowServingTitle": "اب خدمت جاری ہے",
@@ -185,13 +243,13 @@
   "callNextAction": "اگلے کو بلائیں",
   "startServingAction": "خدمت شروع کریں",
   "completeAction": "مکمل کریں",
-  "noShowAction": "غیر حاضر",
+  "noShowAction": "نہیں آئے",
   "addWalkInAction": "واک اِن شامل کریں",
   "closeQueueConfirmTitle": "کیا قطار بند کریں؟",
   "closeQueueConfirmBody": "انتظار اور بلائے گئے ٹکٹ ختم ہو جائیں گے۔ جاری خدمت مکمل کی جا سکتی ہے۔",
   "completeConfirmTitle": "کیا یہ خدمت مکمل کریں؟",
   "completeConfirmBody": "خدمت کا دورانیہ ریکارڈ ہو گا اور ٹکٹ مکمل ہو جائے گا۔",
-  "noShowConfirmTitle": "کیا اس ٹکٹ کو غیر حاضر نشان زد کریں؟",
+  "noShowConfirmTitle": "کیا اس ٹکٹ کو نہیں آئے نشان زد کریں؟",
   "noShowConfirmBody": "یہ ٹکٹ فعال قطار سے نکل جائے گا۔",
   "confirmAction": "تصدیق کریں",
   "cancelAction": "منسوخ",
@@ -208,5 +266,96 @@
         "type": "int"
       }
     }
-  }
+  },
+  "themeModeLight": "روشن",
+  "themeModeDark": "تاریک",
+  "themeModeSystem": "سسٹم",
+  "themeModeMinimal": "سادہ",
+  "switchThemeToDark": "تاریک موڈ پر جائیں",
+  "switchThemeToLight": "روشن موڈ پر جائیں",
+  "devGalleryTitle": "ڈیزائن سسٹم گیلری",
+  "positionCaps": "پوزیشن",
+  "nowServingCaps": "اب خدمت جاری",
+  "nextCaps": "اگلا",
+  "ticketCaps": "ٹکٹ",
+  "clearSearch": "تلاش صاف کریں",
+  "galleryTokensSection": "ٹوکنز اور موڈز",
+  "galleryButtonsSection": "بٹن اور پلز",
+  "galleryInputsSection": "تلاش، چپس اور سوئچ",
+  "galleryTicketSection": "ٹکٹ پلیٹ، ڈائل اور ایل ای ڈی",
+  "galleryNavSection": "نیچے نیویگیشن",
+  "oneHourAlertArmed": "1 گھنٹے کا الرٹ فعال",
+  "peopleAheadCaps": "آگے افراد: {count}",
+  "@peopleAheadCaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rangeCaps": "ممکنہ وقت: {min}–{max} منٹ",
+  "@rangeCaps": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveQueue": "قطار چھوڑیں",
+  "estimatedWaitShort": "متوقع انتظار: ~{minutes} منٹ",
+  "@estimatedWaitShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "liveBadge": "براہ راست",
+  "openWaitLabel": "کھلی · {minutes} منٹ انتظار",
+  "@openWaitLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "دیکھیں",
+  "saveProfile": "محفوظ کریں",
+  "profileSaved": "پروفائل محفوظ ہو گیا۔",
+  "savingLabel": "محفوظ ہو رہا ہے…",
+  "phoneFieldLabel": "فون",
+  "phoneInvalid": "درست فون نمبر درج کریں (7 سے 32 حروف)۔",
+  "fullNameTooShort": "کم از کم 2 حروف درج کریں۔",
+  "appearanceSection": "ظاہری شکل",
+  "accessibilitySection": "رسائی کی سہولتیں",
+  "accountSection": "اکاؤنٹ",
+  "themeLabel": "تھیم",
+  "minimalModeLabel": "سادہ موڈ",
+  "minimalModeHelp": "واضح بارڈر، بڑے بٹن اور بغیر اینیمیشن کے۔",
+  "reduceMotionLabel": "حرکت کم کریں",
+  "reduceMotionHelp": "اسکرین اور ڈائل کی اینیمیشن بند کریں۔",
+  "urduNumeralsLabel": "اردو اعداد",
+  "urduNumeralsHelp": "اردو زبان میں اردو ہندسے (۰-۹) دکھائیں۔",
+  "voiceEnabledLabel": "آواز سے اطلاع",
+  "voiceFrequencyLabel": "اطلاع کی تعداد",
+  "voiceEveryChange": "ہر تبدیلی پر",
+  "livePreviewTitle": "متن کا پیش نظارہ",
+  "livePreviewBody": "متوقع انتظار 12 منٹ — قطار میں آپ کی باری قریب ہے۔",
+  "changePasswordTitle": "پاس ورڈ تبدیل کریں",
+  "currentPasswordLabel": "موجودہ پاس ورڈ",
+  "newPasswordLabel": "نیا پاس ورڈ",
+  "changePasswordButton": "پاس ورڈ اپ ڈیٹ کریں",
+  "passwordChangedSuccess": "پاس ورڈ اپ ڈیٹ ہو گیا۔",
+  "wrongCurrentPassword": "موجودہ پاس ورڈ درست نہیں ہے۔",
+  "signOutConfirmTitle": "QueueLess سے سائن آؤٹ کریں؟",
+  "signOutConfirmBody": "ٹکٹ دیکھنے کے لیے دوبارہ سائن اِن کرنا ہوگا۔",
+  "preferencesSaved": "ترتیبات محفوظ ہو گئیں۔",
+  "preferencesSaveFailed": "ترتیبات محفوظ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔",
+  "backLabel": "واپس",
+  "helpTitle": "مدد",
+  "closeAction": "بند کریں",
+  "undoAction": "واپس کریں"
 }

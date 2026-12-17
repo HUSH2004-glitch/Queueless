@@ -1,3 +1,5 @@
+import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
+
 class UserProfile {
   const UserProfile({
     required this.id,
@@ -7,6 +9,7 @@ class UserProfile {
     required this.language,
     required this.isActive,
     this.phone,
+    this.accessibilityPreferences = AccessibilityPreferences.defaults,
   });
 
   final String id;
@@ -16,6 +19,7 @@ class UserProfile {
   final String language;
   final bool isActive;
   final String? phone;
+  final AccessibilityPreferences accessibilityPreferences;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) {
     return UserProfile(
@@ -26,6 +30,11 @@ class UserProfile {
       language: json['language'] as String,
       isActive: json['is_active'] as bool,
       phone: json['phone'] as String?,
+      accessibilityPreferences: json['accessibility_preferences'] == null
+          ? AccessibilityPreferences.defaults
+          : AccessibilityPreferences.fromJson(
+              json['accessibility_preferences'] as Map<String, dynamic>,
+            ),
     );
   }
 }

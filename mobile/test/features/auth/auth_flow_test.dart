@@ -3,6 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/app.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/network/ws_client.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
 import 'package:mobile/features/auth/data/auth_repository.dart';
 import 'package:mobile/features/auth/data/user_profile.dart';
 import 'package:mobile/features/business_profile/application/business_profile_provider.dart';
@@ -15,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../customer/fakes.dart';
 import '../owner/fakes.dart';
+import '../../core/network/fake_ws_socket.dart';
 
 class FakeAuthRepository implements AuthRepository {
   FakeAuthRepository({this.restoredUser});
@@ -59,6 +63,21 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<UserProfile> updateAccessibilityPreferences(
+    AccessibilityPreferences preferences,
+  ) async {
+    return UserProfile(
+      id: restoredUser?.id ?? 'user-id',
+      email: restoredUser?.email ?? 'person@example.com',
+      fullName: restoredUser?.fullName ?? 'Queue User',
+      role: restoredUser?.role ?? 'CUSTOMER',
+      language: restoredUser?.language ?? 'en',
+      isActive: restoredUser?.isActive ?? true,
+      accessibilityPreferences: preferences,
+    );
+  }
+
+  @override
   Future<void> logout() async {}
 }
 
@@ -74,6 +93,7 @@ UserProfile profile(String role) {
 }
 
 Widget testApp(FakeAuthRepository repository) {
+  final sockets = FakeWsSocketHarness();
   return ProviderScope(
     overrides: [
       authRepositoryProvider.overrideWithValue(repository),
@@ -85,6 +105,8 @@ Widget testApp(FakeAuthRepository repository) {
       queueManagementRepositoryProvider.overrideWithValue(
         FakeQueueManagementRepository(fakeQueueDashboard()),
       ),
+      tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+      wsSocketConnectorProvider.overrideWithValue(sockets.connect),
     ],
     child: const QueueLessApp(),
   );

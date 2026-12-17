@@ -1,14 +1,30 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
+import 'package:mobile/core/theme/tokens.dart';
+import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
+import 'package:mobile/features/accessibility/application/accessibility_provider.dart';
+import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
+import 'package:mobile/features/auth/application/auth_provider.dart';
+import 'package:mobile/features/profile/application/profile_preferences_provider.dart';
 import 'package:mobile/features/ticket/data/ticket.dart';
 import 'package:mobile/features/ticket/data/ticket_repository.dart';
 import 'package:mobile/features/ticket/presentation/ticket_labels.dart';
 import 'package:mobile/shared/widgets/error_state.dart';
-import 'package:mobile/shared/widgets/language_switcher.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
-import 'package:mobile/shared/widgets/primary_button.dart';
+import 'package:mobile/shared/widgets/neu_app_bar.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_pill.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
+import 'package:mobile/shared/widgets/position_dial.dart';
+import 'package:mobile/shared/widgets/queue_connection_indicator.dart';
+import 'package:mobile/shared/widgets/status_dot.dart';
+import 'package:mobile/shared/widgets/ticket_plate.dart';
 
 class TicketDetailsScreen extends ConsumerStatefulWidget {
   const TicketDetailsScreen({required this.ticketId, super.key});
@@ -22,6 +38,17 @@ class TicketDetailsScreen extends ConsumerStatefulWidget {
 
 class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
   bool _isCancelling = false;
+  String? _liveQueueId;
+  String? _lastObservedStatus;
+
+  @override
+  void didUpdateWidget(covariant TicketDetailsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ticketId != widget.ticketId) {
+      _liveQueueId = null;
+      _lastObservedStatus = null;
+    }
+  }
 
   Future<void> _refresh() async {
     final _ = await ref.refresh(ticketDetailsProvider(widget.ticketId).future);
@@ -41,7 +68,7 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(strings.cancelTicket),
+            child: Text(strings.leaveQueue),
           ),
         ],
       ),
@@ -71,14 +98,39 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final ticket = ref.watch(ticketDetailsProvider(widget.ticketId));
+    final tokens = QueuelessTokens.of(context);
+    final locale = Localizations.localeOf(context);
+    final useUrduNumerals =
+        ref.watch(profilePreferencesProvider).asData?.value.urduNumerals ??
+        false;
+
+    ref.listen(ticketDetailsProvider(widget.ticketId), (previous, next) {
+      final updated = next.asData?.value;
+      if (updated == null) return;
+      final previousStatus =
+          _lastObservedStatus ?? previous?.asData?.value.status;
+      _lastObservedStatus = updated.status;
+      if (previousStatus == 'WAITING' && updated.status == 'CALLED') {
+        unawaited(_announceTurn());
+      }
+    });
+
+    final ticketAsync = ref.watch(ticketDetailsProvider(widget.ticketId));
+    final loadedTicket = ticketAsync.asData?.value;
+    if (loadedTicket != null) _liveQueueId = loadedTicket.queueId;
+    final queueId = _liveQueueId;
+    if (queueId != null) {
+      ref.watch(
+        ticketRealtimeProvider((ticketId: widget.ticketId, queueId: queueId)),
+      );
+    }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.myTicketsTitle),
-        actions: const [LanguageSwitcher()],
+      appBar: NeuAppBar(
+        showBackButton: true,
+        onAccessibilityPressed: () => openAccessibilitySettings(context),
       ),
-      body: ticket.when(
+      body: ticketAsync.when(
         loading: () => const LoadingState(),
         error: (error, stack) => ErrorState(
           message:
@@ -87,78 +139,181 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
               : strings.ticketNotFound,
           onRetry: () => ref.invalidate(ticketDetailsProvider(widget.ticketId)),
         ),
-        data: (ticket) => RefreshIndicator(
-          onRefresh: _refresh,
-          child: ListView(
-            key: const Key('ticketDetails'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(24),
-            children: [
-              Text(
-                strings.ticketNumber(ticket.sequenceNo),
-                style: Theme.of(context).textTheme.headlineMedium,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 24),
-              _TicketFact(
-                label: strings.ticketStatus,
-                value: ticketStatusLabel(strings, ticket.status),
-              ),
-              if (ticket.position != null)
-                _TicketFact(
-                  label: strings.ticketPosition,
-                  value: ticket.position.toString(),
-                ),
-              _TicketFact(
-                label: strings.peopleAhead,
-                value: ticket.ahead.toString(),
-              ),
-              if (ticket.eta case final eta?) ...[
-                const SizedBox(height: 12),
-                Text(
-                  strings.etaEstimate(_formatMinutes(eta.estimateMin)),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text(
-                  strings.etaRange(
+        data: (ticket) {
+          final statusText = ticketStatusLabel(strings, ticket.status);
+          final statusTone = switch (ticket.status) {
+            'CALLED' || 'SERVING' => StatusDotTone.success,
+            'WAITING' => StatusDotTone.accent,
+            'CANCELLED' || 'NO_SHOW' || 'EXPIRED' => StatusDotTone.danger,
+            _ => StatusDotTone.muted,
+          };
+
+          final eta = ticket.eta;
+          final etaEstimateLabel = eta != null
+              ? formatLocaleDigits(
+                  strings.estimatedWaitShort(_formatMinutes(eta.estimateMin)),
+                  locale: locale,
+                  useUrduNumerals: useUrduNumerals,
+                )
+              : statusText;
+
+          final aheadText = formatLocaleDigits(
+            strings.peopleAheadCaps(ticket.ahead),
+            locale: locale,
+            useUrduNumerals: useUrduNumerals,
+          );
+          final rangeText = eta != null
+              ? formatLocaleDigits(
+                  strings.rangeCaps(
                     _formatMinutes(eta.minMin),
                     _formatMinutes(eta.maxMin),
                   ),
+                  locale: locale,
+                  useUrduNumerals: useUrduNumerals,
+                )
+              : null;
+
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: ListView(
+              key: const Key('ticketDetails'),
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                NeuSpacing.s16,
+                NeuSpacing.s8,
+                NeuSpacing.s16,
+                NeuSpacing.s24,
+              ),
+              children: [
+                QueueConnectionIndicator(queueId: ticket.queueId),
+                const SizedBox(height: NeuSpacing.s12),
+                TicketPlate(
+                  businessName: ticket.walkinName ?? strings.myTicketsTitle,
+                  ticketNumber: ticket.sequenceNo,
+                  ticketPrefix: strings.ticketCaps,
+                  statusLabel: statusText,
+                  statusTone: statusTone,
+                  semanticsLabel: strings.ticketSummarySemantics(
+                    strings.ticketNumber(ticket.sequenceNo),
+                    statusText,
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(confidenceLabel(strings, eta.confidence)),
-              ],
-              if (ticket.canCancel) ...[
-                const SizedBox(height: 28),
-                PrimaryButton(
-                  key: const Key('cancelTicketButton'),
-                  label: strings.cancelTicket,
-                  isLoading: _isCancelling,
-                  onPressed: () => _cancelTicket(ticket),
+                if (ticket.position != null) ...[
+                  const SizedBox(height: NeuSpacing.s24),
+                  Center(
+                    child: PositionDial(
+                      position: ticket.position!,
+                      total: ticket.position! + ticket.ahead + 4,
+                      positionLabel: strings.positionCaps,
+                      etaText: etaEstimateLabel,
+                      semanticsLabel: strings.ticketFactSemantics(
+                        strings.ticketPosition,
+                        '${ticket.position}, $etaEstimateLabel',
+                      ),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: NeuSpacing.s20),
+                NeuSurface(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: NeuSpacing.s16,
+                    vertical: NeuSpacing.s12,
+                  ),
+                  child: Row(
+                    children: [
+                      const StatusDot(tone: StatusDotTone.success, size: 10),
+                      const SizedBox(width: NeuSpacing.s12),
+                      Expanded(
+                        child: Text(
+                          strings.oneHourAlertArmed,
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
+                                color: tokens.text,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.0,
+                              ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: NeuSpacing.s12),
+                Wrap(
+                  spacing: NeuSpacing.s12,
+                  runSpacing: NeuSpacing.s8,
+                  children: [
+                    NeuPill(
+                      key: Key('ticket-fact-${strings.peopleAhead}'),
+                      label: aheadText,
+                      mono: true,
+                      semanticsLabel: strings.ticketFactSemantics(
+                        strings.peopleAhead,
+                        ticket.ahead.toString(),
+                      ),
+                    ),
+                    if (rangeText != null)
+                      NeuPill(
+                        label: rangeText,
+                        mono: true,
+                        semanticsLabel: strings.etaRange(
+                          _formatMinutes(eta!.minMin),
+                          _formatMinutes(eta.maxMin),
+                        ),
+                      ),
+                  ],
+                ),
+                if (eta != null) ...[
+                  const SizedBox(height: NeuSpacing.s8),
+                  Text(
+                    confidenceLabel(strings, eta.confidence),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+                if (ticket.canCancel) ...[
+                  const SizedBox(height: NeuSpacing.s24),
+                  NeuSurface(
+                    padding: const EdgeInsets.all(NeuSpacing.s16),
+                    child: NeuButton(
+                      key: const Key('cancelTicketButton'),
+                      label: strings.leaveQueue,
+                      variant: NeuButtonVariant.danger,
+                      isLoading: _isCancelling,
+                      onPressed: () => _cancelTicket(ticket),
+                    ),
+                  ),
+                ],
               ],
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
-}
 
-class _TicketFact extends StatelessWidget {
-  const _TicketFact({required this.label, required this.value});
+  Future<void> _announceTurn() async {
+    final user = ref.read(authProvider).asData?.value;
+    final prefs = ref.read(profilePreferencesProvider).asData?.value;
+    final enabled =
+        (prefs?.voiceEnabled ?? false) ||
+        user?.accessibilityPreferences.announcementFrequency ==
+            AnnouncementFrequency.once;
+    if (!enabled) return;
 
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(label),
-        trailing: Text(value, key: Key('ticket-fact-$label')),
-      ),
-    );
+    try {
+      await ref
+          .read(turnAnnouncementServiceProvider)
+          .speak(
+            AppLocalizations.of(context)!.yourTurnIsNext,
+            user?.language ?? 'en',
+          );
+    } on PlatformException {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.speechUnavailable),
+        ),
+      );
+    }
   }
 }
 

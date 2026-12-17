@@ -75,10 +75,11 @@ window (or a second Chrome profile) for the customer.
 In the owner window, register/sign in as BUSINESS_OWNER. Create the business,
 add an active service, then switch to Queue and tap Open. In the customer
 window, register/sign in as CUSTOMER, discover that business, choose the
-service, and join. Back in the owner window, pull down on Queue to refresh and
-tap Call next. Pull down on the customer's ticket screen to verify its status
-changes to Called. The owner app currently uses HTTP refresh; push updates are
-deferred to P9.
+service, and join. Back in the owner window, tap Call next. The customer
+ticket and owner dashboard should update without
+pull-to-refresh. The ticket and dashboard show a connection indicator; when
+reconnecting, a localized banner appears and the app refreshes its data after
+the socket recovers.
 
 Also verify that Pause changes the status chip and enables Resume, Close
 requires confirmation, Start serving appears for a CALLED ticket, Complete
@@ -99,8 +100,8 @@ the service, and join the OPEN queue. Open My tickets and inspect the ticket's
 sequence, position/ahead, status, and ETA. Before cancelling, use pgAdmin to
 confirm the row in `tickets` (and its `queue_id`, `service_id`, and `sequence_no`);
 then cancel in the app, confirm the dialog, and verify status becomes
-`CANCELLED`. Pull down on Discover and My tickets to refresh data. Real-time
-push updates are intentionally deferred to P9.
+`CANCELLED`. Pull down on Discover and My tickets when you want a manual
+refresh; ticket status and ETA also refresh from queue WebSocket events.
 
 ## Verify the business and service API
 After starting the backend, open `http://127.0.0.1:8000/docs`. Log in with a
@@ -154,6 +155,60 @@ second message should have `type: "called"` and a higher `queue_version`.
 Snapshots contain queue status, now-serving number, waiting count, and version,
 not customer details. An invalid token should be rejected before the WebSocket
 is accepted; automated tests cover that and queue-room isolation.
+
+## Verify Flutter real-time updates (P9)
+Use the owner and customer browser profiles from the owner-flow instructions.
+Start the backend on the port you use locally (the API base URL must match it).
+For example, if the backend is at `http://127.0.0.1:8123`, run Flutter with:
+
+```powershell
+Set-Location path\to\queueless\mobile
+flutter run -d chrome --dart-define=API_BASE_URL=http://127.0.0.1:8123/api/v1
+```
+
+Sign in as the owner in one profile and the customer in the other. Open the
+owner's queue, open it if needed, then join as the customer. Keep the customer's
+ticket detail visible and tap **Call next** in the owner profile. The ticket
+should change to Called without refreshing either page. The owner's dashboard
+should also reflect its refreshed queue state.
+
+To check recovery, stop the backend process briefly. The ticket/dashboard
+should show the localized “Reconnecting…” banner. Restart the backend at the
+same port; after reconnecting, the app must perform an HTTP refresh and show
+current state. A short-lived `Offline`/`Reconnecting…` state while the backend
+is stopped is expected. Confirm network frames in Chrome DevTools if the
+behavior does not occur: the WebSocket request targets `/ws/queues/{queue_id}`
+and carries the access token as its query parameter.
+
+## Verify accessibility preferences and Urdu (P11)
+The account-level preferences require reviewing and applying
+`backend/migrations/versions/61c8dfd70184_add_accessibility_preferences.py`
+before starting the updated backend. It adds `users.accessibility_preferences`
+as non-null JSONB with `{}` as the server default; it does not alter existing
+user data. Apply only after approving the generated migration, first to the
+development database and then to `queueless_test`:
+
+```powershell
+Set-Location path\to\queueless\backend
+alembic upgrade head
+$env:DATABASE_URL = "postgresql+psycopg://postgres:YOURPASSWORD@localhost:5432/queueless_test"
+alembic upgrade head
+```
+
+Alembic reads `DATABASE_URL`; tests separately use `TEST_DATABASE_URL`.
+Close this terminal or restore the development `DATABASE_URL` before starting
+the app against `queueless`.
+
+In pgAdmin, refresh `public.users` and confirm `accessibility_preferences`
+exists. Run `python -m pytest -q` from `backend` to verify profile persistence
+and validation. Then run the app in Chrome as a signed-in user and open
+Profile → Accessibility settings. Try 200% text, high contrast, large buttons,
+and each announcement option; save and reload to confirm the settings persist.
+At 200% text, check the ticket detail and owner queue dashboard at 412×915.
+Confirm queue/ticket labels with a screen reader, and verify that the "Your
+turn is next" announcement occurs once when the owner calls the ticket. Set
+the app to Urdu and repeat on the settings, ticket, and queue screens; check
+right-to-left alignment, clipped labels, dialog actions, and touch targets.
 
 # PART 5 – Working with the AI agent (every phase)
 **Setup once:** keep `plan.md` and `docs/` in the repo. Tell the agent in every new session:

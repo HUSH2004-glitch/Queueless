@@ -15,7 +15,11 @@ All ids are UUIDs, all timestamps `timestamptz` (UTC). Enums are stored as text 
 | service_records | Real durations | ticket_id UNIQUE; duration_sec, waited_sec |
 
 ## Added in later migrations
-refresh_tokens, notifications, notification_jobs (+schedule_version on tickets), device_tokens, user_preferences, business_staff, feedback.
+- `61c8dfd70184`: `users.accessibility_preferences` (`JSONB`, non-null default `'{}'::jsonb`)
+- `bb3d9f9de579`: `user_preferences` (`user_id` PK/FK→`users.id` RESTRICT; `theme` `'light'|'dark'|'system'` default `'system'`; `minimal_mode` bool default `false`; `text_scale` `NUMERIC(4,2)` default `1.00` CHECK `1.0..2.0`; `high_contrast` bool default `false`; `large_buttons` bool default `false`; `reduce_motion` bool default `false`; `voice_enabled` bool default `false`; `voice_frequency` `'once'|'every_change'|'off'` default `'off'`; `updated_at` `timestamptz`).
+- `05a1477a7da2`: `notifications` (UUID id; RESTRICT FK to `users`; type and localization title/body keys; JSONB params; nullable `read_at`; `created_at`; `(user_id, created_at)` index) and the original feedback table.
+- `1446fe3f6716`: data-preserving rename of `ticket_feedback` to `feedback`; `feedback.ticket_id` is a unique RESTRICT FK to `tickets`; ratings and wait accuracy are constrained to 1–5; optional comment is limited to 500 characters.
+- Planned for v2: refresh_tokens, notification_jobs (+schedule_version on tickets), device_tokens, business_staff.
 
 ## Key ideas
 - Position is derived: ahead = active tickets in the same session with smaller sequence_no.
@@ -24,7 +28,15 @@ refresh_tokens, notifications, notification_jobs (+schedule_version on tickets),
 - Indexes: users.email, businesses(owner, name, category), tickets(session,status,sequence), services(business), events(queue).
 
 ## Relationships
-users 1—* businesses 1—* services · businesses 1—1 queues 1—* queue_sessions 1—* tickets *—1 services · tickets *—1 users (nullable) · tickets 1—* queue_events · tickets 1—1 service_records.
+users 1—1 user_preferences · users 1—* businesses · users 1—* notifications · businesses 1—* services · businesses 1—1 queues 1—* queue_sessions 1—* tickets *—1 services · tickets *—1 users (nullable) · tickets 1—* queue_events · tickets 1—1 service_records · tickets 1—0..1 feedback.
 
-## Verified by tests (tests/test_models.py, test_migrations.py)
-insert/read, duplicate email, relationship load, duration>0, duplicate service name, duplicate sequence, owner-or-walkin check, one active ticket per customer, re-join after completion, one open session, invalid status rejected, RESTRICT delete, migration upgrade→downgrade→upgrade.
+## Verified by tests
+
+`tests/test_models.py`, `tests/test_migrations.py`,
+`tests/features/preferences/test_preferences.py`,
+`tests/features/notifications/test_notifications.py`,
+`tests/features/feedback/test_feedback.py`, and
+`tests/features/analytics/test_analytics.py` cover model constraints,
+ownership/read isolation, queue-generated notification events, feedback
+eligibility, known analytics aggregates, empty intervals, and migration
+upgrade→downgrade→upgrade.

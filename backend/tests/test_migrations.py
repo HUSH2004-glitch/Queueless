@@ -3,8 +3,9 @@ from sqlalchemy import inspect
 
 from tests.conftest import alembic_cfg
 
-EXPECTED = {"users", "businesses", "services", "queues", "queue_sessions",
-            "tickets", "queue_events", "service_records"}
+EXPECTED = {"users", "user_preferences", "businesses", "services", "queues",
+            "queue_sessions", "tickets", "queue_events", "service_records",
+            "notifications", "feedback"}
 
 
 def test_alembic_config_preserves_percent_encoded_credentials():

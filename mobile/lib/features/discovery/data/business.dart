@@ -1,3 +1,17 @@
+/// Business categories matching the backend `BusinessCategory` enum.
+enum BusinessCategory {
+  barber('BARBER'),
+  salon('SALON'),
+  clinic('CLINIC'),
+  repair('REPAIR'),
+  government('GOVERNMENT'),
+  other('OTHER');
+
+  const BusinessCategory(this.apiValue);
+
+  final String apiValue;
+}
+
 class BusinessSummary {
   const BusinessSummary({
     required this.id,

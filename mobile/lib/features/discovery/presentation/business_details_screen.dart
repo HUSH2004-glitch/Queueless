@@ -2,14 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
+import 'package:mobile/core/theme/neumorphism.dart';
+import 'package:mobile/core/theme/tokens.dart';
+import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/discovery/data/business.dart';
 import 'package:mobile/features/discovery/data/discovery_repository.dart';
+import 'package:mobile/features/profile/application/profile_preferences_provider.dart';
 import 'package:mobile/features/ticket/data/ticket_repository.dart';
 import 'package:mobile/shared/widgets/error_state.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
-import 'package:mobile/shared/widgets/primary_button.dart';
+import 'package:mobile/shared/widgets/neu_app_bar.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_pill.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
+import 'package:mobile/shared/widgets/status_dot.dart';
 
 class BusinessDetailsScreen extends ConsumerStatefulWidget {
   const BusinessDetailsScreen({required this.businessId, super.key});
@@ -61,7 +70,10 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
     final details = ref.watch(businessDetailsProvider(widget.businessId));
 
     return Scaffold(
-      appBar: AppBar(title: Text(strings.discoverTitle)),
+      appBar: NeuAppBar(
+        showBackButton: true,
+        onAccessibilityPressed: () => openAccessibilitySettings(context),
+      ),
       body: details.when(
         loading: () => const LoadingState(),
         error: (error, stack) => ErrorState(
@@ -84,72 +96,137 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
     AppLocalizations strings,
     BusinessDetails details,
   ) {
+    final tokens = QueuelessTokens.of(context);
+    final locale = Localizations.localeOf(context);
+    final useUrduNumerals =
+        ref.watch(profilePreferencesProvider).asData?.value.urduNumerals ??
+        false;
     final business = details.business;
     final queueOpen = business.queueStatus == 'OPEN';
+    final isPaused = business.queueStatus == 'PAUSED';
+    final statusTone = queueOpen
+        ? StatusDotTone.success
+        : (isPaused ? StatusDotTone.warning : StatusDotTone.danger);
 
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(NeuSpacing.s16),
       children: [
-        Text(business.name, style: Theme.of(context).textTheme.headlineSmall),
-        const SizedBox(height: 8),
-        Text(_categoryLabel(strings, business.category)),
-        if (business.address != null) ...[
-          const SizedBox(height: 4),
-          Text(business.address!),
-        ],
-        if (business.description != null) ...[
-          const SizedBox(height: 12),
-          Text(business.description!),
-        ],
-        const SizedBox(height: 16),
-        Chip(
-          label: Text(_queueLabel(strings, business.queueStatus)),
-          avatar: Icon(
-            queueOpen ? Icons.check_circle_outline : Icons.pause_circle_outline,
+        NeuSurface(
+          padding: const EdgeInsets.all(NeuSpacing.s20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      business.name,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                  ),
+                  const SizedBox(width: NeuSpacing.s8),
+                  NeuPill(
+                    label: _queueLabel(strings, business.queueStatus),
+                    leading: StatusDot(tone: statusTone, size: 8),
+                  ),
+                ],
+              ),
+              const SizedBox(height: NeuSpacing.s8),
+              Text(
+                _categoryLabel(strings, business.category),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: tokens.accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (business.address != null) ...[
+                const SizedBox(height: NeuSpacing.s4),
+                Text(
+                  business.address!,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: tokens.muted),
+                ),
+              ],
+              if (business.description != null) ...[
+                const SizedBox(height: NeuSpacing.s12),
+                Text(business.description!),
+              ],
+            ],
           ),
         ),
-        const SizedBox(height: 20),
-        Text(
-          strings.businessServices,
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        if (details.services.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Text(strings.noServices),
-          )
-        else ...[
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String>(
-            key: const Key('serviceSelector'),
-            initialValue: _selectedServiceId,
-            decoration: InputDecoration(labelText: strings.chooseService),
-            items: [
-              for (final service in details.services)
-                DropdownMenuItem(
-                  value: service.id,
-                  child: Text(
-                    '${service.name} · ${strings.serviceDuration(service.expectedDurationMin)}',
+        const SizedBox(height: NeuSpacing.s20),
+        NeuSurface(
+          padding: const EdgeInsets.all(NeuSpacing.s20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                strings.businessServices,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              if (details.services.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: NeuSpacing.s16),
+                  child: Text(strings.noServices),
+                )
+              else ...[
+                const SizedBox(height: NeuSpacing.s12),
+                NeuSurface(
+                  variant: NeuSurfaceVariant.inset,
+                  borderRadius: NeuRadii.button,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: NeuSpacing.s12,
+                    vertical: NeuSpacing.s4,
+                  ),
+                  child: DropdownButtonFormField<String>(
+                    key: const Key('serviceSelector'),
+                    initialValue: _selectedServiceId,
+                    decoration: InputDecoration(
+                      labelText: strings.chooseService,
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                    ),
+                    items: [
+                      for (final service in details.services)
+                        DropdownMenuItem(
+                          value: service.id,
+                          child: Text(
+                            formatLocaleDigits(
+                              '${service.name} · ${strings.serviceDuration(service.expectedDurationMin)}',
+                              locale: locale,
+                              useUrduNumerals: useUrduNumerals,
+                            ),
+                          ),
+                        ),
+                    ],
+                    onChanged: (serviceId) {
+                      setState(() => _selectedServiceId = serviceId);
+                    },
                   ),
                 ),
+                const SizedBox(height: NeuSpacing.s16),
+                if (!queueOpen)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: NeuSpacing.s12),
+                    child: Text(
+                      strings.queueNotOpen,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(color: tokens.warning),
+                    ),
+                  ),
+                NeuButton(
+                  key: const Key('joinQueueButton'),
+                  label: strings.joinQueue,
+                  variant: NeuButtonVariant.primary,
+                  isLoading: _isJoining,
+                  onPressed: queueOpen ? () => _join(details) : null,
+                ),
+              ],
             ],
-            onChanged: (serviceId) {
-              setState(() => _selectedServiceId = serviceId);
-            },
           ),
-          const SizedBox(height: 16),
-          if (!queueOpen)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(strings.queueNotOpen),
-            ),
-          PrimaryButton(
-            key: const Key('joinQueueButton'),
-            label: strings.joinQueue,
-            isLoading: _isJoining,
-            onPressed: queueOpen ? () => _join(details) : null,
-          ),
-        ],
+        ),
       ],
     );
   }

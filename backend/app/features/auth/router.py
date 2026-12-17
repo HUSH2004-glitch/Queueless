@@ -6,6 +6,7 @@ from app.core.database import get_db
 from app.features.auth.deps import get_current_user
 from app.features.auth.models import User
 from app.features.auth.schemas import (
+    ChangePasswordRequest,
     LoginRequest,
     ProfileUpdate,
     RegisterRequest,
@@ -14,6 +15,7 @@ from app.features.auth.schemas import (
 )
 from app.features.auth.service import (
     authenticate_user,
+    change_password,
     register_user,
     update_profile,
 )
@@ -57,3 +59,14 @@ def patch_current_user(
 ) -> User:
     """Update the authenticated user's own name, phone, or language."""
     return update_profile(db, current_user, changes)
+
+
+@router.post("/users/me/change-password")
+def post_change_password(
+    payload: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    """Verify the current password and store a new Argon2 password hash."""
+    change_password(db, current_user, payload)
+    return {"detail": "Password updated"}

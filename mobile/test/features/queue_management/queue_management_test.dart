@@ -2,18 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/network/ws_client.dart';
+import 'package:mobile/core/storage/token_storage.dart';
+import 'package:mobile/core/theme/app_theme.dart';
 import 'package:mobile/features/business_profile/application/business_profile_provider.dart';
 import 'package:mobile/features/business_profile/data/owner_business.dart';
 import 'package:mobile/features/home/presentation/owner_shell.dart';
 import 'package:mobile/features/queue_management/application/queue_management_provider.dart';
 import 'package:mobile/features/queue_management/presentation/queue_management_screen.dart';
 
+import '../../core/network/fake_ws_socket.dart';
 import '../owner/fakes.dart';
 
 Widget queueApp({
   required FakeQueueManagementRepository queueRepository,
   List<ManagedService> services = const [],
+  FakeWsSocketHarness? socketHarness,
+  bool showReconnecting = false,
+  double textScale = 1,
+  bool largeButtons = false,
+  bool highContrast = false,
+  Locale locale = const Locale('en'),
 }) {
+  final sockets = socketHarness ?? FakeWsSocketHarness();
   return ProviderScope(
     key: ValueKey(queueRepository),
     overrides: [
@@ -24,11 +35,30 @@ Widget queueApp({
           services: services,
         ),
       ),
+      tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+      wsSocketConnectorProvider.overrideWithValue(sockets.connect),
+      if (showReconnecting)
+        queueRealtimeProvider.overrideWith((ref, target) => true),
+      if (showReconnecting)
+        wsConnectionStateProvider.overrideWith(
+          (ref, queueId) => Stream.value(WsConnectionState.reconnecting),
+        ),
     ],
     child: MaterialApp(
-      locale: const Locale('en'),
+      theme: buildAppTheme(
+        largeButtons: largeButtons,
+        highContrast: highContrast,
+      ),
+      locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: (context, child) {
+        final media = MediaQuery.of(context);
+        return MediaQuery(
+          data: media.copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        );
+      },
       home: Scaffold(
         body: QueueManagementScreen(business: fakeOwnerBusiness()),
       ),
@@ -54,6 +84,90 @@ bool buttonEnabled(WidgetTester tester, String key) {
 }
 
 void main() {
+  testWidgets('queue dashboard is labelled and usable at 200% text', (
+    tester,
+  ) async {
+    setPixel6Size(tester);
+    final semantics = tester.ensureSemantics();
+    final waiting = fakeOwnerTicket(
+      id: 'waiting-1',
+      sequenceNo: 1,
+      status: 'WAITING',
+    );
+    await tester.pumpWidget(
+      queueApp(
+        queueRepository: FakeQueueManagementRepository(
+          fakeQueueDashboard(status: 'OPEN', waitingList: [waiting]),
+        ),
+        textScale: 2,
+        largeButtons: true,
+        highContrast: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final dashboard = tester.element(
+      find.byKey(const PageStorageKey('queue-dashboard')),
+    );
+    expect(MediaQuery.textScalerOf(dashboard).scale(10), 20);
+    expect(find.bySemanticsLabel('Queue status: Open'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('queue-call-next')),
+      400,
+    );
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Call next'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Ticket #1'), 400);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Ticket #1, Waiting'), findsOneWidget);
+    final callNext = tester.getSize(
+      find.descendant(
+        of: find.byKey(const Key('queue-call-next')),
+        matching: find.byType(FilledButton),
+      ),
+    );
+    expect(callNext.height, greaterThanOrEqualTo(56));
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
+  testWidgets('Urdu queue dashboard has RTL status and ticket labels', (
+    tester,
+  ) async {
+    setPixel6Size(tester);
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      queueApp(
+        queueRepository: FakeQueueManagementRepository(
+          fakeQueueDashboard(
+            status: 'OPEN',
+            waitingList: [
+              fakeOwnerTicket(
+                id: 'waiting-1',
+                sequenceNo: 1,
+                status: 'WAITING',
+              ),
+            ],
+          ),
+        ),
+        locale: const Locale('ur'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final context = tester.element(
+      find.byKey(const PageStorageKey('queue-dashboard')),
+    );
+    expect(Directionality.of(context), TextDirection.rtl);
+    expect(find.text('قطار کا ڈیش بورڈ'), findsOneWidget);
+    expect(find.bySemanticsLabel('قطار کی حالت: کھلی'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('ٹکٹ نمبر 1').first, 400);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('ٹکٹ نمبر 1، انتظار میں'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    semantics.dispose();
+  });
+
   testWidgets('closed dashboard enables Open only for queue controls', (
     tester,
   ) async {
@@ -212,7 +326,26 @@ void main() {
     expect(repository.walkInsAdded, 1);
   });
 
+  testWidgets('shows reconnecting banner while the WebSocket reconnects', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      queueApp(
+        queueRepository: FakeQueueManagementRepository(
+          fakeQueueDashboard(status: 'OPEN'),
+        ),
+        showReconnecting: true,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Reconnecting…'), findsOneWidget);
+    expect(find.byKey(const Key('queue-reconnecting-banner')), findsOneWidget);
+  });
+
   testWidgets('owner shell exposes queue and business tabs', (tester) async {
+    final sockets = FakeWsSocketHarness();
     final profileRepository = FakeBusinessProfileRepository(
       business: fakeOwnerBusiness(),
       services: [fakeManagedService()],
@@ -226,6 +359,8 @@ void main() {
           queueManagementRepositoryProvider.overrideWithValue(
             FakeQueueManagementRepository(fakeQueueDashboard(status: 'CLOSED')),
           ),
+          tokenStorageProvider.overrideWithValue(MemoryTokenStorage()),
+          wsSocketConnectorProvider.overrideWithValue(sockets.connect),
         ],
         child: const MaterialApp(
           locale: Locale('en'),

@@ -5,7 +5,10 @@
 - POST /auth/register – create a CUSTOMER or BUSINESS_OWNER account; email is stored lower-case
 - POST /auth/login – verify credentials and return `access_token`, `token_type`, and the public `user`
 - GET /users/me – return the authenticated user's public profile
-- PATCH /users/me – update `full_name`, `phone`, and/or `language` (`en` or `ur`)
+- PATCH /users/me – update `full_name` (2–120 chars), `phone` (7–32 chars or null), `language` (`en` or `ur`), and/or `accessibility_preferences`; `role`, `email`, and `is_active` are forbidden (`422`)
+- POST /users/me/change-password – verify `current_password` (`400` if wrong) and store `new_password` (same complexity rule as registration) using Argon2
+- GET /users/me/preferences – return the authenticated user's display, accessibility, and voice preferences (creates defaults on first access)
+- PUT /users/me/preferences – validate and replace `theme` (`light|dark|system`), `minimal_mode`, `text_scale` (`1.0`–`2.0`), `high_contrast`, `large_buttons`, `reduce_motion`, `voice_enabled`, and `voice_frequency` (`once|every_change|off`)
 - POST /businesses – BUSINESS_OWNER only; create the owner's one business and its CLOSED queue
 - GET /businesses/mine – BUSINESS_OWNER only; list the owner's business, including inactive businesses
 - GET /businesses – public active-business search by `q` and `category`; optional `lat` and `lng` add `distance_km`
@@ -23,7 +26,14 @@
 - GET /tickets/me; GET /tickets/{ticket_id}
 - GET /businesses/{business_id}/queue – owner dashboard with current/recent session tickets and counts
 - Ticket responses and dashboard ticket entries include an `eta` estimate
+- GET /notifications?limit=&offset= – authenticated user's newest-first inbox page
+- GET /notifications/unread-count – authenticated user's unread count
+- POST /notifications/{notification_id}/read – mark only the caller's notification read
+- POST /notifications/read-all – mark all of the caller's unread notifications read
+- POST /tickets/{ticket_id}/feedback – ticket customer submits one rating after completion
+- GET /businesses/{business_id}/stats?from=&to= – owner-only SQL aggregates for a timezone-aware interval
 - WS /ws/queues/{queue_id}?token={access_token} – authenticated live queue snapshot and updates
+- WS /ws/notifications?token={access_token} – live notifications for the authenticated user only
 
 REST routes are mounted under `/api/v1`; the WebSocket route is mounted at the
 root path shown above. Registration rejects passwords shorter than eight
@@ -59,7 +69,39 @@ The owner app uses `/businesses/mine` to restore the profile after sign-in and
 the `/services/manage` route to retain visibility of deactivated services.
 Both routes enforce BUSINESS_OWNER ownership on the server.
 
-## v2: refresh tokens, notifications, devices (FCM), analytics, feedback, password reset.
+## Notifications, feedback, and analytics
+
+Notifications are persisted as localization keys plus JSON `params`; the API
+does not store rendered English or Urdu text. Queue mutations stage relevant
+notification rows in the same transaction as the ticket/queue change. After
+commit, the in-process publisher sends each row only to that user's
+`/ws/notifications` room. Offline users still see the persisted item on their
+next inbox request. Queue events create notifications for ticket join, changes
+to exactly two or one person ahead, the ticket being called, business-initiated
+cancellation, and ticket expiration when the business closes the queue.
+
+The inbox is newest first. `limit` is 1–100 (default 20), and `offset` is
+non-negative (default 0); the page includes `total`, `limit`, and `offset`.
+Reading another user's notification returns 404, so its existence is not
+disclosed. `POST /notifications/read-all` returns `{ "marked_read": n }`.
+
+Feedback is accepted once per ticket, only from that ticket's CUSTOMER after
+the status is COMPLETED. `rating` and `wait_accuracy` are integers from 1 to 5;
+`comment` is optional and limited to 500 characters. A non-customer or another
+customer receives 403, an incomplete or already-rated ticket receives 409,
+and invalid values receive 422.
+
+Analytics requires timezone-aware `from` and `to` values with `to > from`; the
+query interval is half-open (`[from, to)`). `customers_served`, average wait,
+average service duration, top services, and hourly distribution are aggregated
+from service records ended within the interval. Average rating is aggregated
+from feedback created in the interval. Cancellation and no-show rates are
+percentages of tickets joined within the interval. The hourly distribution
+uses UTC hours 0–23. A valid interval with no records returns zero-valued
+metrics, an empty `top_services`, and 24 zero hourly buckets.
+
+The following remain v2: refresh tokens, device registration/FCM delivery,
+password reset, and scheduled notification jobs.
 
 Queue operations require the queue's BUSINESS_OWNER. STAFF management remains
 out of scope until a business-staff migration exists. Customers can join and
@@ -122,6 +164,31 @@ The initial message uses `type: "snapshot"`. Update types include `opened`,
 `paused`, `resumed`, `closed`, `joined`, `walk_in`, `called`, `serving`,
 `completed`, `no_show`, and `cancelled`. Clients can ignore versions they
 already applied; after reconnect they should refresh the relevant REST data.
+
+Notification delivery uses a separate user-scoped socket:
+`/ws/notifications?token={access_token}`. After validating the JWT and
+reloading the active user, the server joins only that user's in-process room.
+Messages have this envelope:
+
+```json
+{
+  "event_id": "UUID",
+  "type": "notification",
+  "notification": {
+    "id": "UUID",
+    "user_id": "UUID",
+    "type": "your_turn",
+    "title_key": "notificationYourTurnTitle",
+    "body_key": "notificationYourTurnBody",
+    "params": {"ticket_number": 7},
+    "read_at": null,
+    "created_at": "2026-12-17T12:00:00Z"
+  }
+}
+```
+
+The socket is a live-delivery optimization; the committed database row is the
+source of truth and can be retrieved through the inbox endpoints.
 
 Auth errors: 401 for missing/invalid credentials, 403 for disallowed roles, 409
 for an existing email or invalid queue/ticket state, and 422 for invalid request

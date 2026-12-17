@@ -276,7 +276,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusCancelled => 'Cancelled';
 
   @override
-  String get statusNoShow => 'No-show';
+  String get statusNoShow => 'Didn\'t arrive';
 
   @override
   String get statusExpired => 'Expired';
@@ -319,6 +319,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileEmail => 'Email';
+
+  @override
+  String get accessibilityTitle => 'Accessibility';
+
+  @override
+  String get accessibilityIntro =>
+      'Adjust text, contrast, controls, and spoken ticket updates.';
+
+  @override
+  String get accessibilitySettings => 'Accessibility settings';
+
+  @override
+  String get accessibilitySettingsSaved => 'Accessibility settings saved.';
+
+  @override
+  String get textScaleLabel => 'Text size';
+
+  @override
+  String get textScaleHelp => 'Choose a size from 100% to 200%.';
+
+  @override
+  String textScaleValue(int percentage) {
+    return '$percentage%';
+  }
+
+  @override
+  String get highContrastLabel => 'High contrast';
+
+  @override
+  String get highContrastHelp =>
+      'Use stronger colors for clearer visual contrast.';
+
+  @override
+  String get largeButtonsLabel => 'Large buttons';
+
+  @override
+  String get largeButtonsHelp =>
+      'Use taller buttons with larger touch targets.';
+
+  @override
+  String get announcementFrequencyLabel => 'Spoken ticket announcement';
+
+  @override
+  String get announcementsOff => 'Off';
+
+  @override
+  String get announceOnceWhenCalled => 'Once when I am called';
+
+  @override
+  String get saveAccessibilitySettings => 'Save accessibility settings';
+
+  @override
+  String get yourTurnIsNext => 'Your turn is next';
+
+  @override
+  String get speechUnavailable =>
+      'Speech announcement could not be played on this device.';
+
+  @override
+  String ticketFactSemantics(String label, String value) {
+    return '$label: $value';
+  }
+
+  @override
+  String ticketSummarySemantics(String ticket, String status) {
+    return '$ticket, $status';
+  }
+
+  @override
+  String queueStatusSemantics(String status) {
+    return 'Queue status: $status';
+  }
 
   @override
   String get ownerQueueTab => 'Queue';
@@ -424,6 +496,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ticketUpdated => 'Ticket updated.';
 
   @override
+  String get connectionLive => 'Live';
+
+  @override
+  String get connectionConnecting => 'Connecting';
+
+  @override
+  String get connectionOffline => 'Offline';
+
+  @override
+  String get reconnecting => 'Reconnecting…';
+
+  @override
   String get queueActionFailed =>
       'Could not update the queue. Refresh and try again.';
 
@@ -476,7 +560,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completeAction => 'Complete';
 
   @override
-  String get noShowAction => 'No-show';
+  String get noShowAction => 'Didn\'t arrive';
 
   @override
   String get addWalkInAction => 'Add walk-in';
@@ -496,7 +580,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This records the service duration and finishes the ticket.';
 
   @override
-  String get noShowConfirmTitle => 'Mark this ticket as a no-show?';
+  String get noShowConfirmTitle => 'Mark this ticket as didn\'t arrive?';
 
   @override
   String get noShowConfirmBody => 'This ticket will leave the active queue.';
@@ -530,4 +614,196 @@ class AppLocalizationsEn extends AppLocalizations {
   String serviceDuration(int minutes) {
     return '$minutes min';
   }
+
+  @override
+  String get themeModeLight => 'Light';
+
+  @override
+  String get themeModeDark => 'Dark';
+
+  @override
+  String get themeModeSystem => 'System';
+
+  @override
+  String get themeModeMinimal => 'Minimal';
+
+  @override
+  String get switchThemeToDark => 'Switch to dark mode';
+
+  @override
+  String get switchThemeToLight => 'Switch to light mode';
+
+  @override
+  String get devGalleryTitle => 'Design system gallery';
+
+  @override
+  String get positionCaps => 'POSITION';
+
+  @override
+  String get nowServingCaps => 'NOW SERVING';
+
+  @override
+  String get nextCaps => 'NEXT';
+
+  @override
+  String get ticketCaps => 'TICKET';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get galleryTokensSection => 'Tokens & modes';
+
+  @override
+  String get galleryButtonsSection => 'Buttons & pills';
+
+  @override
+  String get galleryInputsSection => 'Search, chips & switches';
+
+  @override
+  String get galleryTicketSection => 'Ticket plate, dial & LED';
+
+  @override
+  String get galleryNavSection => 'Bottom navigation';
+
+  @override
+  String get oneHourAlertArmed => '1-HR ALERT ARMED';
+
+  @override
+  String peopleAheadCaps(int count) {
+    return 'PEOPLE AHEAD: $count';
+  }
+
+  @override
+  String rangeCaps(String min, String max) {
+    return 'RANGE: $min–$max MIN';
+  }
+
+  @override
+  String get leaveQueue => 'Leave Queue';
+
+  @override
+  String estimatedWaitShort(String minutes) {
+    return 'Estimated wait: ~$minutes min';
+  }
+
+  @override
+  String get liveBadge => 'LIVE';
+
+  @override
+  String openWaitLabel(String minutes) {
+    return 'OPEN · ${minutes}m WAIT';
+  }
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get saveProfile => 'Save';
+
+  @override
+  String get profileSaved => 'Profile saved.';
+
+  @override
+  String get savingLabel => 'Saving…';
+
+  @override
+  String get phoneFieldLabel => 'Phone';
+
+  @override
+  String get phoneInvalid => 'Enter a valid phone number (7–32 characters).';
+
+  @override
+  String get fullNameTooShort => 'Use at least 2 characters.';
+
+  @override
+  String get appearanceSection => 'Appearance';
+
+  @override
+  String get accessibilitySection => 'Accessibility';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get minimalModeLabel => 'MINIMAL MODE';
+
+  @override
+  String get minimalModeHelp =>
+      'Flat high-contrast borders, 56dp targets, no animations.';
+
+  @override
+  String get reduceMotionLabel => 'Reduce motion';
+
+  @override
+  String get reduceMotionHelp => 'Disable transition and dial animations.';
+
+  @override
+  String get urduNumeralsLabel => 'Urdu numerals';
+
+  @override
+  String get urduNumeralsHelp =>
+      'Display Urdu digits (۰-۹) when Urdu is active.';
+
+  @override
+  String get voiceEnabledLabel => 'Voice announcements';
+
+  @override
+  String get voiceFrequencyLabel => 'Announcement frequency';
+
+  @override
+  String get voiceEveryChange => 'Every queue update';
+
+  @override
+  String get livePreviewTitle => 'Live text preview';
+
+  @override
+  String get livePreviewBody =>
+      'Estimated wait 12 min — Your place in line is ready.';
+
+  @override
+  String get changePasswordTitle => 'Change password';
+
+  @override
+  String get currentPasswordLabel => 'Current password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get changePasswordButton => 'Update password';
+
+  @override
+  String get passwordChangedSuccess => 'Password updated.';
+
+  @override
+  String get wrongCurrentPassword => 'Current password is incorrect.';
+
+  @override
+  String get signOutConfirmTitle => 'Sign out of QueueLess?';
+
+  @override
+  String get signOutConfirmBody =>
+      'You will need to sign in again to view your tickets.';
+
+  @override
+  String get preferencesSaved => 'Settings saved.';
+
+  @override
+  String get preferencesSaveFailed => 'Could not save settings. Try again.';
+
+  @override
+  String get backLabel => 'Back';
+
+  @override
+  String get helpTitle => 'Help';
+
+  @override
+  String get closeAction => 'Close';
+
+  @override
+  String get undoAction => 'Undo';
 }

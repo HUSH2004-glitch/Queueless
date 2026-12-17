@@ -6,7 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.core.security import create_access_token, hash_password, verify_password
 from app.features.auth.models import User, UserRole
-from app.features.auth.schemas import ProfileUpdate, RegisterRequest
+from app.features.auth.schemas import (
+    ChangePasswordRequest,
+    ProfileUpdate,
+    RegisterRequest,
+)
 
 
 def register_user(db: Session, request: RegisterRequest) -> User:
@@ -60,7 +64,26 @@ def authenticate_user(db: Session, email: str, password: str) -> tuple[User, str
 def update_profile(db: Session, user: User, changes: ProfileUpdate) -> User:
     """Apply only explicitly supplied profile fields and persist the result."""
     for field in changes.model_fields_set:
-        setattr(user, field, getattr(changes, field))
+        value = getattr(changes, field)
+        if field == "accessibility_preferences":
+            value = value.model_dump()
+        setattr(user, field, value)
     db.commit()
     db.refresh(user)
     return user
+
+
+def change_password(
+    db: Session,
+    user: User,
+    payload: ChangePasswordRequest,
+) -> None:
+    """Verify current password and replace password_hash using Argon2."""
+    if not verify_password(payload.current_password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Current password is incorrect",
+        )
+    user.password_hash = hash_password(payload.new_password)
+    db.commit()
+    db.refresh(user)

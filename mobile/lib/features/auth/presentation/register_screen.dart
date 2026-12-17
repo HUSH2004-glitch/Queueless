@@ -4,9 +4,14 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
+import 'package:mobile/core/theme/tokens.dart';
+import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
-import 'package:mobile/shared/widgets/language_switcher.dart';
-import 'package:mobile/shared/widgets/primary_button.dart';
+import 'package:mobile/shared/widgets/neu_app_bar.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_chip.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
+import 'package:mobile/shared/widgets/neu_text_field.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -75,116 +80,126 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final tokens = QueuelessTokens.of(context);
     final letterPattern = RegExp(r'\p{L}', unicode: true);
 
     return Scaffold(
-      appBar: AppBar(actions: const [LanguageSwitcher()]),
+      appBar: NeuAppBar(
+        onAccessibilityPressed: () => openAccessibilitySettings(context),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      strings.registerTitle,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(strings.registerSubtitle),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _nameController,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: InputDecoration(
+              padding: const EdgeInsets.all(NeuSpacing.s24),
+              child: NeuSurface(
+                padding: const EdgeInsets.all(NeuSpacing.s24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        strings.registerTitle,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: NeuSpacing.s8),
+                      Text(
+                        strings.registerSubtitle,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: tokens.muted),
+                      ),
+                      const SizedBox(height: NeuSpacing.s24),
+                      NeuTextField(
                         labelText: strings.fullNameLabel,
+                        controller: _nameController,
+                        textCapitalization: TextCapitalization.words,
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? strings.fullNameRequired
+                            : null,
                       ),
-                      validator: (value) =>
-                          value == null || value.trim().isEmpty
-                          ? strings.fullNameRequired
-                          : null,
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(
+                      const SizedBox(height: NeuSpacing.s16),
+                      NeuTextField(
                         labelText: strings.emailLabel,
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        validator: (value) {
+                          final email = value?.trim() ?? '';
+                          if (email.isEmpty) return strings.emailRequired;
+                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(email)) {
+                            return strings.emailInvalid;
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (value) {
-                        final email = value?.trim() ?? '';
-                        if (email.isEmpty) return strings.emailRequired;
-                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                            .hasMatch(email)) {
-                          return strings.emailInvalid;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _phoneController,
-                      keyboardType: TextInputType.phone,
-                      decoration: InputDecoration(
+                      const SizedBox(height: NeuSpacing.s16),
+                      NeuTextField(
                         labelText: strings.phoneLabel,
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.newPassword],
-                      decoration: InputDecoration(
+                      const SizedBox(height: NeuSpacing.s16),
+                      NeuTextField(
                         labelText: strings.passwordLabel,
+                        controller: _passwordController,
+                        obscureText: true,
+                        autofillHints: const [AutofillHints.newPassword],
+                        validator: (value) {
+                          final password = value ?? '';
+                          if (password.length < 8) {
+                            return strings.passwordTooShort;
+                          }
+                          if (!letterPattern.hasMatch(password) ||
+                              !RegExp(r'\d').hasMatch(password)) {
+                            return strings.passwordRequiresLetterAndNumber;
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (value) {
-                        final password = value ?? '';
-                        if (password.length < 8) {
-                          return strings.passwordTooShort;
-                        }
-                        if (!letterPattern.hasMatch(password) ||
-                            !RegExp(r'\d').hasMatch(password)) {
-                          return strings.passwordRequiresLetterAndNumber;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 20),
-                    Text(strings.chooseRole),
-                    const SizedBox(height: 8),
-                    SegmentedButton<String>(
-                      segments: [
-                        ButtonSegment(
-                          value: 'CUSTOMER',
-                          label: Text(strings.customerRole),
-                        ),
-                        ButtonSegment(
-                          value: 'BUSINESS_OWNER',
-                          label: Text(strings.businessOwnerRole),
-                        ),
-                      ],
-                      selected: {_role},
-                      onSelectionChanged: (roles) {
-                        setState(() => _role = roles.first);
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    PrimaryButton(
-                      label: strings.registerButton,
-                      isLoading: _isSubmitting,
-                      onPressed: _submit,
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => context.go(loginPath),
-                      child: Text(strings.loginPrompt),
-                    ),
-                  ],
+                      const SizedBox(height: NeuSpacing.s20),
+                      Text(
+                        strings.chooseRole,
+                        style: Theme.of(context).textTheme.labelMedium
+                            ?.copyWith(color: tokens.muted),
+                      ),
+                      const SizedBox(height: NeuSpacing.s8),
+                      Wrap(
+                        spacing: NeuSpacing.s8,
+                        runSpacing: NeuSpacing.s8,
+                        children: [
+                          NeuChip(
+                            label: strings.customerRole,
+                            selected: _role == 'CUSTOMER',
+                            onSelected: (_) =>
+                                setState(() => _role = 'CUSTOMER'),
+                          ),
+                          NeuChip(
+                            label: strings.businessOwnerRole,
+                            selected: _role == 'BUSINESS_OWNER',
+                            onSelected: (_) =>
+                                setState(() => _role = 'BUSINESS_OWNER'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: NeuSpacing.s24),
+                      NeuButton(
+                        label: strings.registerButton,
+                        variant: NeuButtonVariant.primary,
+                        isLoading: _isSubmitting,
+                        onPressed: _submit,
+                      ),
+                      const SizedBox(height: NeuSpacing.s12),
+                      NeuButton(
+                        label: strings.loginPrompt,
+                        variant: NeuButtonVariant.secondary,
+                        onPressed: () => context.go(loginPath),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

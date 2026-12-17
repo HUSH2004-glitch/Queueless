@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.features.auth.models import User, UserRole
 from app.features.businesses.models import Business, BusinessCategory, Service
+from app.features.notifications.models import Notification
 from app.features.queues.models import (
     Queue,
     QueueEvent,
@@ -17,7 +18,14 @@ from app.features.queues.models import (
 from app.features.queues.service import join_queue
 
 
-def test_fifty_concurrent_customers_get_contiguous_ticket_numbers(engine):
+def test_fifty_concurrent_customers_get_contiguous_ticket_numbers(
+    engine,
+    monkeypatch,
+):
+    monkeypatch.setattr(
+        "app.features.queues.service.publish_user_notification",
+        lambda _user_id, _message: None,
+    )
     queue_id = None
     business_id = None
     user_ids = []
@@ -121,6 +129,9 @@ def test_fifty_concurrent_customers_get_contiguous_ticket_numbers(engine):
                 cleanup_db.execute(delete(Queue).where(Queue.id == queue_id))
                 cleanup_db.execute(
                     delete(Service).where(Service.business_id == business_id)
+                )
+                cleanup_db.execute(
+                    delete(Notification).where(Notification.user_id.in_(user_ids))
                 )
                 cleanup_db.execute(
                     delete(Business).where(Business.id == business_id)

@@ -1,3 +1,4 @@
+import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
 import 'package:mobile/features/auth/data/auth_repository.dart';
 import 'package:mobile/features/auth/data/user_profile.dart';
 import 'package:mobile/features/discovery/data/business.dart';
@@ -6,14 +7,23 @@ import 'package:mobile/features/ticket/data/ticket.dart';
 import 'package:mobile/features/ticket/data/ticket_repository.dart';
 
 class FakeCustomerAuthRepository implements AuthRepository {
+  FakeCustomerAuthRepository({
+    this.accessibilityPreferences = AccessibilityPreferences.defaults,
+    this.language = 'en',
+  });
+
+  AccessibilityPreferences accessibilityPreferences;
+  String language;
+
   @override
-  Future<UserProfile?> restoreSession() async => const UserProfile(
+  Future<UserProfile?> restoreSession() async => UserProfile(
     id: 'customer-1',
     email: 'customer@example.com',
     fullName: 'Test Customer',
     role: 'CUSTOMER',
-    language: 'en',
+    language: language,
     isActive: true,
+    accessibilityPreferences: accessibilityPreferences,
   );
 
   @override
@@ -34,6 +44,7 @@ class FakeCustomerAuthRepository implements AuthRepository {
 
   @override
   Future<UserProfile> updateLanguage(String language) async {
+    this.language = language;
     return UserProfile(
       id: 'customer-1',
       email: 'customer@example.com',
@@ -41,6 +52,23 @@ class FakeCustomerAuthRepository implements AuthRepository {
       role: 'CUSTOMER',
       language: language,
       isActive: true,
+      accessibilityPreferences: accessibilityPreferences,
+    );
+  }
+
+  @override
+  Future<UserProfile> updateAccessibilityPreferences(
+    AccessibilityPreferences preferences,
+  ) async {
+    accessibilityPreferences = preferences;
+    return UserProfile(
+      id: 'customer-1',
+      email: 'customer@example.com',
+      fullName: 'Test Customer',
+      role: 'CUSTOMER',
+      language: language,
+      isActive: true,
+      accessibilityPreferences: preferences,
     );
   }
 
@@ -115,6 +143,7 @@ class FakeTicketRepository implements TicketRepository {
   String? joinedQueueId;
   String? joinedServiceId;
   int cancelCalls = 0;
+  int ticketCalls = 0;
 
   @override
   Future<QueueTicket> joinQueue(String queueId, String serviceId) async {
@@ -128,7 +157,10 @@ class FakeTicketRepository implements TicketRepository {
   Future<List<QueueTicket>> getMyTickets() async => [ticket];
 
   @override
-  Future<QueueTicket> getTicket(String ticketId) async => ticket;
+  Future<QueueTicket> getTicket(String ticketId) async {
+    ticketCalls++;
+    return ticket;
+  }
 
   @override
   Future<QueueTicket> cancelTicket(String ticketId) async {

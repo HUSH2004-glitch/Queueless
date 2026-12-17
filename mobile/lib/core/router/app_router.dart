@@ -7,11 +7,12 @@ import 'package:mobile/features/auth/presentation/login_screen.dart';
 import 'package:mobile/features/auth/presentation/register_screen.dart';
 import 'package:mobile/features/auth/presentation/splash_screen.dart';
 import 'package:mobile/features/auth/presentation/unsupported_role_screen.dart';
+import 'package:mobile/features/dev_gallery/presentation/dev_gallery_screen.dart';
 import 'package:mobile/features/discovery/presentation/business_details_screen.dart';
 import 'package:mobile/features/discovery/presentation/discovery_screen.dart';
 import 'package:mobile/features/home/presentation/customer_shell.dart';
 import 'package:mobile/features/home/presentation/owner_shell.dart';
-import 'package:mobile/features/home/presentation/profile_screen.dart';
+import 'package:mobile/features/profile/presentation/profile_screen.dart';
 import 'package:mobile/features/ticket/presentation/ticket_details_screen.dart';
 import 'package:mobile/features/ticket/presentation/ticket_history_screen.dart';
 
@@ -24,6 +25,7 @@ const ticketsPath = '/tickets';
 const profilePath = '/profile';
 const ownerHomePath = '/owner';
 const unsupportedRolePath = '/unsupported';
+const devGalleryPath = '/dev/gallery';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -34,6 +36,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     refreshListenable: refresh,
     redirect: (context, state) {
       final path = state.matchedLocation;
+      if (kDebugMode && path == devGalleryPath) {
+        return null;
+      }
       final auth = ref.read(authProvider);
       if (auth.isLoading || auth.hasError) {
         return path == splashPath ? null : splashPath;
@@ -113,6 +118,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: unsupportedRolePath,
         builder: (context, state) => const UnsupportedRoleScreen(),
       ),
+      if (kDebugMode)
+        GoRoute(
+          path: devGalleryPath,
+          builder: (context, state) => const DevGalleryScreen(),
+        ),
     ],
   );
 

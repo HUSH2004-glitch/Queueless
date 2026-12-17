@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/network/api_client.dart';
+import 'package:mobile/core/network/ws_client.dart';
 import 'package:mobile/features/ticket/data/ticket.dart';
 
 final ticketRepositoryProvider = Provider<TicketRepository>((ref) {
@@ -15,6 +18,36 @@ final customerTicketsProvider = FutureProvider.autoDispose<List<QueueTicket>>((
 final ticketDetailsProvider = FutureProvider.autoDispose
     .family<QueueTicket, String>((ref, ticketId) {
       return ref.watch(ticketRepositoryProvider).getTicket(ticketId);
+    });
+
+typedef TicketRealtimeTarget = ({String ticketId, String queueId});
+
+final ticketRealtimeProvider = Provider.autoDispose
+    .family<bool, TicketRealtimeTarget>((ref, target) {
+      final client = ref.watch(wsClientProvider(target.queueId));
+      var localVersion = client.highestSeenVersion;
+      final eventSubscription = client.events.listen((event) {
+        if (event.queueVersion <= localVersion) return;
+        localVersion = event.queueVersion;
+        client.markVersionSeen(localVersion);
+        ref.invalidate(ticketDetailsProvider(target.ticketId));
+        ref.invalidate(customerTicketsProvider);
+      });
+
+      var hasConnected = client.state == WsConnectionState.connected;
+      final stateSubscription = client.states.listen((state) {
+        if (state != WsConnectionState.connected) return;
+        if (hasConnected) {
+          ref.invalidate(ticketDetailsProvider(target.ticketId));
+          ref.invalidate(customerTicketsProvider);
+        }
+        hasConnected = true;
+      });
+      ref.onDispose(() {
+        unawaited(eventSubscription.cancel());
+        unawaited(stateSubscription.cancel());
+      });
+      return true;
     });
 
 abstract interface class TicketRepository {

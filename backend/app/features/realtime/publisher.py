@@ -20,3 +20,16 @@ def publish_queue_event(
         "snapshot": snapshot,
     }
     anyio.from_thread.run(manager.broadcast, queue_id, message)
+
+
+def publish_user_notification(
+    user_id: UUID,
+    notification: dict[str, object],
+) -> None:
+    """Push one committed notification to sockets owned by its recipient."""
+    message = {
+        "event_id": str(uuid4()),
+        "type": "notification",
+        "notification": notification,
+    }
+    anyio.from_thread.run(manager.send_to_user, user_id, message)

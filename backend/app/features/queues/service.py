@@ -10,6 +10,11 @@ from sqlalchemy.orm import Session
 
 from app.features.auth.models import User, UserRole
 from app.features.businesses.models import Business, Service
+from app.features.notifications.schemas import NotificationRead
+from app.features.notifications.service import (
+    NotificationType,
+    create_notification,
+)
 from app.features.prediction.service import estimate_ticket_etas
 from app.features.queues.models import (
     ACTIVE_TICKET_STATUSES,
@@ -29,8 +34,110 @@ from app.features.queues.schemas import (
     WalkInRequest,
 )
 from app.features.queues.state_machine import assert_transition
+from app.features.realtime.publisher import publish_user_notification
 
 _EXPIRABLE_TICKET_STATUSES = (TicketStatus.WAITING, TicketStatus.CALLED)
+_PENDING_NOTIFICATION_KEY = "queueless_pending_notification_pushes"
+
+
+def _commit(db: Session) -> None:
+    """Commit staged queue notifications, then push them to user sockets."""
+    pending = db.info.pop(_PENDING_NOTIFICATION_KEY, [])
+    messages: list[tuple[UUID, dict[str, object]]] = []
+    for notification in pending:
+        db.refresh(notification)
+        messages.append(
+            (
+                notification.user_id,
+                NotificationRead.model_validate(notification).model_dump(
+                    mode="json"
+                ),
+            )
+        )
+    db.commit()
+    for user_id, message in messages:
+        publish_user_notification(user_id, message)
+
+
+def _add_notification(
+    db: Session,
+    user_id: UUID | None,
+    notification_type: NotificationType,
+    params: dict[str, object],
+) -> None:
+    if user_id is None:
+        return
+    notification = create_notification(
+        db,
+        user_id,
+        notification_type,
+        params,
+    )
+    db.info.setdefault(_PENDING_NOTIFICATION_KEY, []).append(notification)
+
+
+def _ticket_notification_params(
+    ticket: Ticket,
+    business: Business,
+) -> dict[str, object]:
+    return {
+        "ticket_id": str(ticket.id),
+        "queue_id": str(ticket.queue_id),
+        "ticket_number": ticket.sequence_no,
+        "business_name": business.name,
+    }
+
+
+def _waiting_positions(db: Session, session_id: UUID) -> dict[UUID, int]:
+    rows = db.execute(
+        select(Ticket.id, Ticket.customer_id, Ticket.sequence_no, Ticket.status)
+        .where(
+            Ticket.session_id == session_id,
+            Ticket.status.in_(ACTIVE_TICKET_STATUSES),
+        )
+        .order_by(Ticket.sequence_no)
+    ).all()
+    sequences = [row.sequence_no for row in rows]
+    return {
+        row.id: bisect_left(sequences, row.sequence_no)
+        for row in rows
+        if row.customer_id is not None and row.status == TicketStatus.WAITING
+    }
+
+
+def _notify_position_advances(
+    db: Session,
+    queue: Queue,
+    session_id: UUID,
+    previous_positions: dict[UUID, int],
+) -> None:
+    db.flush()
+    current_positions = _waiting_positions(db, session_id)
+    business = db.get(Business, queue.business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found",
+        )
+    tickets = db.scalars(
+        select(Ticket).where(
+            Ticket.id.in_(current_positions),
+            Ticket.customer_id.is_not(None),
+        )
+    ).all()
+    for ticket in tickets:
+        previous = previous_positions.get(ticket.id)
+        current = current_positions[ticket.id]
+        if previous is None or current not in (1, 2) or current >= previous:
+            continue
+        notification_type = (
+            NotificationType.PEOPLE_AHEAD_1
+            if current == 1
+            else NotificationType.PEOPLE_AHEAD_2
+        )
+        params = _ticket_notification_params(ticket, business)
+        params["ahead"] = current
+        _add_notification(db, ticket.customer_id, notification_type, params)
 
 
 def _lock_queue(db: Session, queue_id: UUID) -> Queue:
@@ -239,7 +346,7 @@ def open_queue(db: Session, queue_id: UUID, actor_id: UUID) -> QueueStateRead:
             to_status=queue.status,
         )
     )
-    db.commit()
+    _commit(db)
     db.refresh(queue)
     return _queue_state(db, queue)
 
@@ -271,7 +378,7 @@ def _change_queue_status(
             to_status=new_status,
         )
     )
-    db.commit()
+    _commit(db)
     db.refresh(queue)
     return _queue_state(db, queue)
 
@@ -315,6 +422,13 @@ def close_queue(db: Session, queue_id: UUID, actor_id: UUID) -> QueueStateRead:
         )
         .order_by(Ticket.sequence_no)
     ).all()
+    previous_positions = _waiting_positions(db, session.id)
+    business = db.get(Business, queue.business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found",
+        )
     now = datetime.now(timezone.utc)
     for ticket in tickets:
         old_ticket_status = ticket.status
@@ -329,6 +443,12 @@ def close_queue(db: Session, queue_id: UUID, actor_id: UUID) -> QueueStateRead:
                 TicketStatus.EXPIRED,
             )
         )
+        _add_notification(
+            db,
+            ticket.customer_id,
+            NotificationType.TICKET_EXPIRED,
+            _ticket_notification_params(ticket, business),
+        )
     session.closed_at = now
     queue.status = QueueStatus.CLOSED
     queue.version += 1
@@ -341,7 +461,8 @@ def close_queue(db: Session, queue_id: UUID, actor_id: UUID) -> QueueStateRead:
             to_status=QueueStatus.CLOSED,
         )
     )
-    db.commit()
+    _notify_position_advances(db, queue, session.id, previous_positions)
+    _commit(db)
     db.refresh(queue)
     return _queue_state(db, queue)
 
@@ -398,7 +519,20 @@ def _new_ticket(
             TicketStatus.WAITING,
         )
     )
-    db.commit()
+    if customer_id is not None:
+        business = db.get(Business, queue.business_id)
+        if business is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Business not found",
+            )
+        _add_notification(
+            db,
+            customer_id,
+            NotificationType.TICKET_JOINED,
+            _ticket_notification_params(ticket, business),
+        )
+    _commit(db)
     db.refresh(ticket)
     return _ticket_view(db, ticket)
 
@@ -505,7 +639,19 @@ def call_next(db: Session, queue_id: UUID, actor_id: UUID) -> TicketRead:
             TicketStatus.CALLED,
         )
     )
-    db.commit()
+    business = db.get(Business, queue.business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found",
+        )
+    _add_notification(
+        db,
+        ticket.customer_id,
+        NotificationType.YOUR_TURN,
+        _ticket_notification_params(ticket, business),
+    )
+    _commit(db)
     db.refresh(ticket)
     return _ticket_view(db, ticket)
 
@@ -537,7 +683,7 @@ def serve_ticket(
             TicketStatus.SERVING,
         )
     )
-    db.commit()
+    _commit(db)
     db.refresh(ticket)
     return _ticket_view(db, ticket)
 
@@ -556,6 +702,7 @@ def complete_ticket(
             detail="Ticket has no serving start time",
         )
     now = datetime.now(timezone.utc)
+    previous_positions = _waiting_positions(db, ticket.session_id)
     duration_sec = max(0, int((now - ticket.serving_at).total_seconds()))
     waited_sec = max(0, int((ticket.serving_at - ticket.joined_at).total_seconds()))
     ticket.status = TicketStatus.COMPLETED
@@ -581,7 +728,8 @@ def complete_ticket(
             TicketStatus.COMPLETED,
         )
     )
-    db.commit()
+    _notify_position_advances(db, queue, ticket.session_id, previous_positions)
+    _commit(db)
     db.refresh(ticket)
     return _ticket_view(db, ticket)
 
@@ -594,6 +742,7 @@ def no_show_ticket(
     queue, ticket = _locked_ticket_and_queue(db, ticket_id)
     _require_business_owner(db, queue, owner)
     assert_transition(ticket.status, TicketStatus.NO_SHOW)
+    previous_positions = _waiting_positions(db, ticket.session_id)
     ticket.status = TicketStatus.NO_SHOW
     queue.version += 1
     db.add(
@@ -605,7 +754,8 @@ def no_show_ticket(
             TicketStatus.NO_SHOW,
         )
     )
-    db.commit()
+    _notify_position_advances(db, queue, ticket.session_id, previous_positions)
+    _commit(db)
     db.refresh(ticket)
     return _ticket_view(db, ticket)
 
@@ -634,6 +784,14 @@ def cancel_ticket(
             detail="Only the ticket customer or business owner may cancel it",
         )
     assert_transition(ticket.status, TicketStatus.CANCELLED)
+    previous_positions = _waiting_positions(db, ticket.session_id)
+    if is_business_owner:
+        _add_notification(
+            db,
+            ticket.customer_id,
+            NotificationType.TICKET_CANCELLED,
+            _ticket_notification_params(ticket, business),
+        )
     old_status = ticket.status
     ticket.status = TicketStatus.CANCELLED
     queue.version += 1
@@ -646,7 +804,8 @@ def cancel_ticket(
             TicketStatus.CANCELLED,
         )
     )
-    db.commit()
+    _notify_position_advances(db, queue, ticket.session_id, previous_positions)
+    _commit(db)
     db.refresh(ticket)
     return _ticket_view(db, ticket)
 

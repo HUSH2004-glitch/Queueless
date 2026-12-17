@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
 import 'package:mobile/features/auth/data/auth_repository.dart';
 import 'package:mobile/features/auth/data/user_profile.dart';
 
@@ -39,6 +40,16 @@ class AuthController extends AsyncNotifier<UserProfile?> {
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     state = const AsyncData(null);
+  }
+
+  Future<UserProfile> updateAccessibilityPreferences(
+    AccessibilityPreferences preferences,
+  ) async {
+    final user = await ref
+        .read(authRepositoryProvider)
+        .updateAccessibilityPreferences(preferences);
+    state = AsyncData(user);
+    return user;
   }
 
   void replaceUser(UserProfile user) {

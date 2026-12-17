@@ -4,9 +4,13 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
+import 'package:mobile/core/theme/tokens.dart';
+import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
-import 'package:mobile/shared/widgets/language_switcher.dart';
-import 'package:mobile/shared/widgets/primary_button.dart';
+import 'package:mobile/shared/widgets/neu_app_bar.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
+import 'package:mobile/shared/widgets/neu_text_field.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -52,71 +56,82 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final tokens = QueuelessTokens.of(context);
 
     return Scaffold(
-      appBar: AppBar(actions: const [LanguageSwitcher()]),
+      appBar: NeuAppBar(
+        onAccessibilityPressed: () => openAccessibilitySettings(context),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 480),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      strings.loginTitle,
-                      style: Theme.of(context).textTheme.headlineMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    Text(strings.loginSubtitle),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      key: const Key('loginEmailField'),
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      autofillHints: const [AutofillHints.email],
-                      decoration: InputDecoration(
+              padding: const EdgeInsets.all(NeuSpacing.s24),
+              child: NeuSurface(
+                padding: const EdgeInsets.all(NeuSpacing.s24),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        strings.loginTitle,
+                        style: Theme.of(context).textTheme.headlineMedium,
+                      ),
+                      const SizedBox(height: NeuSpacing.s8),
+                      Text(
+                        strings.loginSubtitle,
+                        style: Theme.of(context).textTheme.bodyMedium
+                            ?.copyWith(color: tokens.muted),
+                      ),
+                      const SizedBox(height: NeuSpacing.s24),
+                      NeuTextField(
+                        fieldKey: const Key('loginEmailField'),
                         labelText: strings.emailLabel,
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        autofillHints: const [AutofillHints.email],
+                        textInputAction: TextInputAction.next,
+                        validator: (value) {
+                          final email = value?.trim() ?? '';
+                          if (email.isEmpty) return strings.emailRequired;
+                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
+                              .hasMatch(email)) {
+                            return strings.emailInvalid;
+                          }
+                          return null;
+                        },
                       ),
-                      validator: (value) {
-                        final email = value?.trim() ?? '';
-                        if (email.isEmpty) return strings.emailRequired;
-                        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                            .hasMatch(email)) {
-                          return strings.emailInvalid;
-                        }
-                        return null;
-                      },
-                    ),
-                    const SizedBox(height: 16),
-                    TextFormField(
-                      key: const Key('loginPasswordField'),
-                      controller: _passwordController,
-                      obscureText: true,
-                      autofillHints: const [AutofillHints.password],
-                      decoration: InputDecoration(
+                      const SizedBox(height: NeuSpacing.s16),
+                      NeuTextField(
+                        fieldKey: const Key('loginPasswordField'),
                         labelText: strings.passwordLabel,
+                        controller: _passwordController,
+                        obscureText: true,
+                        autofillHints: const [AutofillHints.password],
+                        textInputAction: TextInputAction.done,
+                        onFieldSubmitted: (_) => _submit(),
+                        validator: (value) => value == null || value.isEmpty
+                            ? strings.passwordRequired
+                            : null,
                       ),
-                      validator: (value) => value == null || value.isEmpty
-                          ? strings.passwordRequired
-                          : null,
-                    ),
-                    const SizedBox(height: 24),
-                    PrimaryButton(
-                      key: const Key('loginSubmitButton'),
-                      label: strings.loginButton,
-                      isLoading: _isSubmitting,
-                      onPressed: _submit,
-                    ),
-                    const SizedBox(height: 12),
-                    TextButton(
-                      onPressed: () => context.go(registerPath),
-                      child: Text(strings.createAccountPrompt),
-                    ),
-                  ],
+                      const SizedBox(height: NeuSpacing.s24),
+                      NeuButton(
+                        key: const Key('loginSubmitButton'),
+                        label: strings.loginButton,
+                        variant: NeuButtonVariant.primary,
+                        isLoading: _isSubmitting,
+                        onPressed: _submit,
+                      ),
+                      const SizedBox(height: NeuSpacing.s12),
+                      NeuButton(
+                        label: strings.createAccountPrompt,
+                        variant: NeuButtonVariant.secondary,
+                        onPressed: () => context.go(registerPath),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

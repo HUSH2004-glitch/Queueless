@@ -17,7 +17,10 @@ Flutter never talks to PostgreSQL directly. Mobile and Web use the same Flutter 
 | Notifications | in-app inbox (DB) | FCM + Celery + Celery Beat reading `notification_jobs` |
 | Docker Compose | no (local PostgreSQL + pgAdmin) | api, db, redis, worker, beat |
 | Redis / Celery | no | yes |
-The code is written so v2 plugs in: events go through one `publish_queue_event()` function (in-process now, Redis later); notification jobs are DB rows (processed by a simple loop now, Celery later).
+The code is written so v2 plugs in: queue events go through one
+`publish_queue_event()` function (in-process now, Redis later). Notifications
+are stored in the inbox and pushed through a user-scoped in-process WebSocket
+after the queue transaction commits; the database remains the source of truth.
 
 ## 3. Backend feature-based structure
 Each backend feature lives in `app/features/<feature>/`: routers validate and
@@ -89,11 +92,26 @@ After a queue REST service commits its transaction, the router calls the single
 Events are `{event_id, queue_version, type, snapshot}`; the snapshot contains
 only queue `status`, the `now_serving` sequence number, `waiting_count`, and
 `version`—never a customer's identity or ticket details. Clients ignore versions
-they have already applied and refresh their REST data after reconnecting.
+they have already applied and refresh their REST data after reconnecting. The
+Flutter app shares one authenticated socket per queue, drops events whose
+`queue_version` is not newer than its locally observed version, and
+invalidates the ticket/dashboard REST providers for newer events. A reconnect
+always triggers an HTTP refresh so missed events cannot leave stale data. The
+ticket detail and owner dashboard show a connection indicator; while retries
+are in progress they show a localized reconnecting banner. Reconnect delay
+doubles from 300 ms up to 8 seconds.
 
 The v1 manager is in-process and maintains separate rooms per queue. In v2,
 `publish_queue_event()` is the replacement seam for Redis Pub/Sub, allowing
 multiple API workers to share updates.
+
+Notifications use a separate `/ws/notifications?token=...` endpoint. The
+server validates the token, reloads the active user, and subscribes the socket
+only to that user's room. Queue mutations insert localization keys and JSON
+parameters in the same transaction as the corresponding queue/ticket change.
+After commit, the publisher sends the persisted notification to its recipient;
+an offline client can retrieve it later from the paginated inbox. The v1
+publisher is in-process; FCM and scheduled delivery remain v2.
 
 ## 6. ETA
 ETA is the estimated minutes until a WAITING ticket starts service:
@@ -213,8 +231,9 @@ The ticket repository loads history from `/tickets/me`, a ticket from
 The server authorizes customer ownership; the app asks for confirmation before
 cancelling and refreshes the ticket/history after success. ETA is the backend's
 estimate/range/confidence and position remains derived rather than stored.
-HTTP pull-to-refresh is used for discovery, ticket history, and ticket detail;
-the customer app does not open a WebSocket yet (P9).
+HTTP pull-to-refresh remains available for discovery and ticket history.
+Ticket detail also listens to its queue WebSocket: newer queue versions
+invalidate ticket details and history, and reconnecting forces an HTTP refresh.
 
 The customer `ShellRoute` supplies Discover, My tickets, and Profile navigation.
 The profile displays the signed-in user and shares the existing server-backed
@@ -236,11 +255,55 @@ and counts. Queue buttons call the existing open/pause/resume/close and
 call-next routes; ticket buttons call serve/complete/no-show. Adding a walk-in
 opens a name/service dialog and posts to `/queues/{queue_id}/walk-in`.
 Confirmation is required before closing a queue, completing a ticket,
-marking a no-show, or deactivating a service. Queue state is refreshed over
-HTTP after mutations and by pull-to-refresh; owner-to-customer live updates
-remain P9.
+marking a no-show, or deactivating a service. Queue state is refreshed over HTTP after mutations and by pull-to-refresh.
+The owner dashboard also subscribes to its queue WebSocket, ignores duplicate
+or older versions, and reloads the dashboard after newer events or reconnects.
+Customers viewing a ticket in that queue receive the same public event and
+reload their ticket details without manual refresh.
 
 The owner shell has two bottom tabs (Queue, Business). Forms and dashboard
 content scroll vertically; action buttons use a two-column, 56-pixel minimum
 touch target layout. The widget suite sets the dashboard and profile tests to
 412×915 logical pixels, matching the target Pixel 6 viewport.
+
+## 12. Accessibility preferences and design system
+Accessibility controls belong in the shared design system because text scaling,
+contrast, and touch-target size affect every route and reusable control, not
+just one screen. Keeping them in `core/theme/app_theme.dart` and the app-level
+`MediaQuery` gives customer, owner, dialogs, and future screens consistent
+behavior. Ticket and queue screens add localized semantic labels for their
+important values and actions; the global theme keeps normal tap targets at
+least 48 dp and raises primary buttons to 56 dp in large-button mode.
+
+The authenticated profile stores `accessibility_preferences` as JSONB on
+`users`; `PATCH /api/v1/users/me` validates and updates the complete preference
+object, and `GET /api/v1/users/me` plus login return it. The allowed text
+scales are 1.0, 1.25, 1.5, 1.75, and 2.0. High contrast and large buttons
+default off. Optional speech defaults off; `once` announces the localized
+"Your turn is next" message after the ticket changes from WAITING to CALLED.
+Urdu speech selects `ur-PK`; unavailable device speech is surfaced to the user.
+
+The client data flow is settings screen → auth provider → profile repository →
+`PATCH /users/me` → FastAPI schema validation → profile service → PostgreSQL
+JSONB → response profile → app-level theme/text scaler. Ticket speech is
+triggered only by the observed WAITING-to-CALLED state transition. The related
+Alembic revision is `61c8dfd70184`; it adds a non-null JSONB column with an
+empty-object default. It has been applied to the development and test
+databases; backend integration tests passed against the migrated test database.
+
+## 13. Notifications, feedback, and analytics
+
+The `notifications` table stores a user id, event type, localization keys,
+parameters, and read/created timestamps. Queue service functions stage these
+rows before their existing commit, so notification history cannot diverge from
+the queue/ticket mutation. After commit, `publish_user_notification()` sends
+the saved row to that user's notification WebSocket room.
+
+The `feedback` table has one row per ticket and is written only when the ticket
+customer submits feedback after completion. Ownership, ticket status, uniqueness,
+and rating ranges are enforced by the service/schema and database constraints.
+
+The owner analytics endpoint uses SQL aggregates over service records, ticket
+statuses, and feedback. Its interval is timezone-aware and half-open, and
+hourly buckets are UTC. Empty intervals return zeros and 24 empty hourly
+buckets rather than fabricated values.

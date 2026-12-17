@@ -2,14 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
+import 'package:mobile/core/theme/tokens.dart';
+import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/discovery/data/business.dart';
 import 'package:mobile/features/discovery/data/discovery_repository.dart';
+import 'package:mobile/features/profile/application/profile_preferences_provider.dart';
 import 'package:mobile/shared/widgets/empty_state.dart';
 import 'package:mobile/shared/widgets/error_state.dart';
-import 'package:mobile/shared/widgets/language_switcher.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
+import 'package:mobile/shared/widgets/neu_app_bar.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_chip.dart';
+import 'package:mobile/shared/widgets/neu_pill.dart';
+import 'package:mobile/shared/widgets/neu_search_field.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
+import 'package:mobile/shared/widgets/status_dot.dart';
 
 class DiscoveryScreen extends ConsumerStatefulWidget {
   const DiscoveryScreen({super.key});
@@ -35,60 +45,83 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
     );
   }
 
-  void _search() {
-    setState(() => _query = _queryController.text.trim());
+  void _applyQuery(String value) {
+    final trimmed = value.trim();
+    if (_query != trimmed) {
+      setState(() => _query = trimmed);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context);
+    final useUrduNumerals =
+        ref.watch(profilePreferencesProvider).asData?.value.urduNumerals ??
+        false;
     final filters = (query: _query, category: _category);
     final results = ref.watch(businessSearchProvider(filters));
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(strings.discoverTitle),
-        actions: const [LanguageSwitcher()],
+      appBar: NeuAppBar(
+        onAccessibilityPressed: () => openAccessibilitySettings(context),
       ),
       body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(
+              NeuSpacing.s16,
+              NeuSpacing.s8,
+              NeuSpacing.s16,
+              NeuSpacing.s8,
+            ),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextField(
+                Text(
+                  strings.discoverTitle,
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: NeuSpacing.s12),
+                NeuSearchField(
                   key: const Key('businessSearchField'),
                   controller: _queryController,
-                  textInputAction: TextInputAction.search,
-                  onSubmitted: (_) => _search(),
-                  decoration: InputDecoration(
-                    labelText: strings.searchBusinesses,
-                    prefixIcon: const Icon(Icons.search),
-                    suffixIcon: IconButton(
-                      tooltip: strings.searchBusinesses,
-                      onPressed: _search,
-                      icon: const Icon(Icons.arrow_forward),
+                  hintText: strings.searchBusinesses,
+                  onSubmitted: _applyQuery,
+                  onCleared: () => _applyQuery(''),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(
+            height: 60,
+            child: ListView(
+              key: const Key('businessCategoryFilter'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(
+                horizontal: NeuSpacing.s16,
+                vertical: NeuSpacing.s4,
+              ),
+              children: [
+                NeuChip(
+                  label: strings.allCategories,
+                  selected: _category == null,
+                  onSelected: (_) => setState(() => _category = null),
+                ),
+                for (final category in BusinessCategory.values) ...[
+                  const SizedBox(width: NeuSpacing.s8),
+                  NeuChip(
+                    key: Key('category-chip-${category.apiValue}'),
+                    label: _categoryLabel(strings, category.apiValue),
+                    selected: _category == category.apiValue,
+                    onSelected: (_) => setState(
+                      () => _category = _category == category.apiValue
+                          ? null
+                          : category.apiValue,
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String?>(
-                  key: const Key('businessCategoryFilter'),
-                  initialValue: _category,
-                  decoration: InputDecoration(labelText: strings.categoryLabel),
-                  items: [
-                    DropdownMenuItem<String?>(
-                      value: null,
-                      child: Text(strings.allCategories),
-                    ),
-                    for (final category in _categories)
-                      DropdownMenuItem<String?>(
-                        value: category,
-                        child: Text(_categoryLabel(strings, category)),
-                      ),
-                  ],
-                  onChanged: (value) => setState(() => _category = value),
-                ),
+                ],
               ],
             ),
           ),
@@ -97,7 +130,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
               onRefresh: _refresh,
               child: results.when(
                 loading: () => ListView(
-                  physics: AlwaysScrollableScrollPhysics(),
+                  physics: const AlwaysScrollableScrollPhysics(),
                   children: const [
                     SizedBox(height: 180, child: LoadingState()),
                   ],
@@ -106,7 +139,7 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   children: [
                     SizedBox(
-                      height: 260,
+                      height: 280,
                       child: ErrorState(
                         message: _errorMessage(error, strings),
                         onRetry: () =>
@@ -118,19 +151,21 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
                 data: (businesses) => businesses.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          const SizedBox(height: 260, child: EmptyState()),
+                        children: const [
+                          SizedBox(height: 260, child: EmptyState()),
                         ],
                       )
                     : ListView.separated(
                         key: const Key('businessResults'),
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(NeuSpacing.s16),
                         itemCount: businesses.length,
                         separatorBuilder: (context, index) =>
-                            const SizedBox(height: 8),
+                            const SizedBox(height: NeuSpacing.s16),
                         itemBuilder: (context, index) => _BusinessCard(
                           business: businesses[index],
+                          locale: locale,
+                          useUrduNumerals: useUrduNumerals,
                           onTap: () => context.push(
                             '$businessPath/${businesses[index].id}',
                           ),
@@ -145,15 +180,6 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
   }
 }
 
-const _categories = [
-  'BARBER',
-  'SALON',
-  'CLINIC',
-  'REPAIR',
-  'GOVERNMENT',
-  'OTHER',
-];
-
 String _categoryLabel(AppLocalizations strings, String category) {
   return switch (category) {
     'BARBER' => strings.categoryBarber,
@@ -165,48 +191,97 @@ String _categoryLabel(AppLocalizations strings, String category) {
   };
 }
 
-String _queueLabel(AppLocalizations strings, String? status) {
-  return switch (status) {
-    'OPEN' => strings.queueOpen,
-    'PAUSED' => strings.queuePaused,
-    _ => strings.queueClosed,
-  };
-}
-
 String _errorMessage(Object error, AppLocalizations strings) {
   if (error is ApiException) return error.localizedMessage(strings);
   return strings.serverError;
 }
 
 class _BusinessCard extends StatelessWidget {
-  const _BusinessCard({required this.business, required this.onTap});
+  const _BusinessCard({
+    required this.business,
+    required this.locale,
+    required this.useUrduNumerals,
+    required this.onTap,
+  });
 
   final BusinessSummary business;
+  final Locale locale;
+  final bool useUrduNumerals;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
-    final statusColor = business.queueStatus == 'OPEN'
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.outline;
-    return Card(
-      child: ListTile(
-        key: Key('business-${business.id}'),
-        onTap: onTap,
-        title: Text(business.name),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(_categoryLabel(strings, business.category)),
-            if (business.address != null) Text(business.address!),
-            if (business.distanceKm != null)
-              Text(strings.distanceKm(business.distanceKm!.toStringAsFixed(1))),
-          ],
+    final tokens = QueuelessTokens.of(context);
+    final isOpen = business.queueStatus == 'OPEN';
+    final isPaused = business.queueStatus == 'PAUSED';
+
+    final statusTone = isOpen
+        ? StatusDotTone.success
+        : (isPaused ? StatusDotTone.warning : StatusDotTone.danger);
+    final statusText = isOpen
+        ? strings.queueOpen
+        : (isPaused ? strings.queuePaused : strings.queueClosed);
+
+    final metaParts = <String>[
+      _categoryLabel(strings, business.category),
+      if (business.distanceKm != null)
+        formatLocaleDigits(
+          strings.distanceKm(business.distanceKm!.toStringAsFixed(1)),
+          locale: locale,
+          useUrduNumerals: useUrduNumerals,
         ),
-        trailing: Chip(
-          label: Text(_queueLabel(strings, business.queueStatus)),
-          side: BorderSide(color: statusColor),
+      if (business.address != null && business.address!.trim().isNotEmpty)
+        business.address!.trim(),
+    ];
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        key: Key('business-${business.id}'),
+        borderRadius: BorderRadius.circular(NeuRadii.card),
+        onTap: onTap,
+        child: NeuSurface(
+          padding: const EdgeInsets.all(NeuSpacing.s16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Text(
+                      business.name,
+                      style: Theme.of(context).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  const SizedBox(width: NeuSpacing.s8),
+                  NeuPill(
+                    label: statusText,
+                    textColor: isOpen
+                        ? tokens.success
+                        : (isPaused ? tokens.warning : tokens.danger),
+                    leading: StatusDot(tone: statusTone, size: 8),
+                  ),
+                ],
+              ),
+              const SizedBox(height: NeuSpacing.s8),
+              Text(
+                metaParts.join(' · '),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: tokens.muted),
+              ),
+              const SizedBox(height: NeuSpacing.s16),
+              NeuButton(
+                label: isOpen ? strings.joinQueue : strings.viewAction,
+                variant: isOpen
+                    ? NeuButtonVariant.primary
+                    : NeuButtonVariant.secondary,
+                onPressed: onTap,
+              ),
+            ],
+          ),
         ),
       ),
     );

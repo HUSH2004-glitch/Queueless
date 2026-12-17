@@ -9,6 +9,7 @@ import 'package:mobile/features/queue_management/data/queue_dashboard.dart';
 import 'package:mobile/features/ticket/data/ticket.dart';
 import 'package:mobile/shared/widgets/error_state.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
+import 'package:mobile/shared/widgets/queue_connection_indicator.dart';
 
 class QueueManagementScreen extends ConsumerStatefulWidget {
   const QueueManagementScreen({required this.business, super.key});
@@ -22,12 +23,24 @@ class QueueManagementScreen extends ConsumerStatefulWidget {
 
 class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
   bool _busy = false;
+  String? _liveQueueId;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final dashboard = ref.watch(queueDashboardProvider(widget.business.id));
     final services = ref.watch(managedServicesProvider(widget.business.id));
+    final loadedDashboard = dashboard.asData?.value;
+    if (loadedDashboard != null) _liveQueueId = loadedDashboard.queueId;
+    final queueId = _liveQueueId;
+    if (queueId != null) {
+      ref.watch(
+        queueRealtimeProvider((
+          businessId: widget.business.id,
+          queueId: queueId,
+        )),
+      );
+    }
     return dashboard.when(
       loading: () => const LoadingState(),
       error: (error, stackTrace) => ErrorState(
@@ -82,6 +95,7 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
+          QueueConnectionIndicator(queueId: dashboard.queueId),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -93,16 +107,24 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
-                  Chip(
-                    key: const Key('queue-status'),
-                    label: Text(_queueLabel(strings, dashboard.status)),
-                    avatar: Icon(
-                      dashboard.status == 'OPEN'
-                          ? Icons.check_circle
-                          : dashboard.status == 'PAUSED'
-                          ? Icons.pause_circle
-                          : Icons.lock_outline,
-                      size: 18,
+                  Semantics(
+                    container: true,
+                    label: strings.queueStatusSemantics(
+                      _queueLabel(strings, dashboard.status),
+                    ),
+                    child: ExcludeSemantics(
+                      child: Chip(
+                        key: const Key('queue-status'),
+                        label: Text(_queueLabel(strings, dashboard.status)),
+                        avatar: Icon(
+                          dashboard.status == 'OPEN'
+                              ? Icons.check_circle
+                              : dashboard.status == 'PAUSED'
+                              ? Icons.pause_circle
+                              : Icons.lock_outline,
+                          size: 18,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -155,6 +177,7 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
           Text(
             strings.ownerQueueTitle,
             style: Theme.of(context).textTheme.titleMedium,
+            semanticsLabel: strings.ownerQueueTitle,
           ),
           const SizedBox(height: 8),
           Wrap(
@@ -320,16 +343,20 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
   }
 
   Widget _ticketSummary(AppLocalizations strings, QueueTicket ticket) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: CircleAvatar(child: Text('${ticket.sequenceNo}')),
-      title: Text(
-        ticket.walkinName ?? strings.ticketNumber(ticket.sequenceNo),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+    final title = ticket.walkinName ?? strings.ticketNumber(ticket.sequenceNo);
+    final status = _ticketStatusLabel(strings, ticket.status);
+    return Semantics(
+      container: true,
+      label: strings.ticketSummarySemantics(title, status),
+      child: ExcludeSemantics(
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: CircleAvatar(child: Text('${ticket.sequenceNo}')),
+          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+          subtitle: Text(status),
+          trailing: const Icon(Icons.chevron_right, size: 18),
+        ),
       ),
-      subtitle: Text(_ticketStatusLabel(strings, ticket.status)),
-      trailing: const Icon(Icons.chevron_right, size: 18),
     );
   }
 
@@ -343,12 +370,15 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
     return SizedBox(
       key: key,
       width: width,
-      height: 56,
-      child: FilledButton(
-        onPressed: enabled && !_busy ? onPressed : null,
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(label, textAlign: TextAlign.center),
+      child: Semantics(
+        button: true,
+        enabled: enabled && !_busy,
+        label: label,
+        child: ExcludeSemantics(
+          child: FilledButton(
+            onPressed: enabled && !_busy ? onPressed : null,
+            child: Text(label, textAlign: TextAlign.center),
+          ),
         ),
       ),
     );

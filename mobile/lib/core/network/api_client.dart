@@ -82,6 +82,18 @@ class ApiClient {
     }
   }
 
+  Future<Map<String, dynamic>> put(
+    String path, {
+    required Map<String, Object?> data,
+  }) async {
+    try {
+      final response = await _dio.put<Map<String, dynamic>>(path, data: data);
+      return _requireObject(response.data);
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
+    }
+  }
+
   Map<String, dynamic> _requireObject(Map<String, dynamic>? data) {
     if (data == null) {
       throw const ApiException(ApiFailureKind.invalidResponse);

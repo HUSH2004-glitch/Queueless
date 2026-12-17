@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @statusNoShow.
   ///
   /// In en, this message translates to:
-  /// **'No-show'**
+  /// **'Didn\'t arrive'**
   String get statusNoShow;
 
   /// No description provided for @statusExpired.
@@ -685,6 +685,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Email'**
   String get profileEmail;
+
+  /// No description provided for @accessibilityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get accessibilityTitle;
+
+  /// No description provided for @accessibilityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust text, contrast, controls, and spoken ticket updates.'**
+  String get accessibilityIntro;
+
+  /// No description provided for @accessibilitySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility settings'**
+  String get accessibilitySettings;
+
+  /// No description provided for @accessibilitySettingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility settings saved.'**
+  String get accessibilitySettingsSaved;
+
+  /// No description provided for @textScaleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get textScaleLabel;
+
+  /// No description provided for @textScaleHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a size from 100% to 200%.'**
+  String get textScaleHelp;
+
+  /// No description provided for @textScaleValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{percentage}%'**
+  String textScaleValue(int percentage);
+
+  /// No description provided for @highContrastLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'High contrast'**
+  String get highContrastLabel;
+
+  /// No description provided for @highContrastHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use stronger colors for clearer visual contrast.'**
+  String get highContrastHelp;
+
+  /// No description provided for @largeButtonsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Large buttons'**
+  String get largeButtonsLabel;
+
+  /// No description provided for @largeButtonsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Use taller buttons with larger touch targets.'**
+  String get largeButtonsHelp;
+
+  /// No description provided for @announcementFrequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Spoken ticket announcement'**
+  String get announcementFrequencyLabel;
+
+  /// No description provided for @announcementsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get announcementsOff;
+
+  /// No description provided for @announceOnceWhenCalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Once when I am called'**
+  String get announceOnceWhenCalled;
+
+  /// No description provided for @saveAccessibilitySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save accessibility settings'**
+  String get saveAccessibilitySettings;
+
+  /// No description provided for @yourTurnIsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn is next'**
+  String get yourTurnIsNext;
+
+  /// No description provided for @speechUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech announcement could not be played on this device.'**
+  String get speechUnavailable;
+
+  /// No description provided for @ticketFactSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: {value}'**
+  String ticketFactSemantics(String label, String value);
+
+  /// No description provided for @ticketSummarySemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{ticket}, {status}'**
+  String ticketSummarySemantics(String ticket, String status);
+
+  /// No description provided for @queueStatusSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue status: {status}'**
+  String queueStatusSemantics(String status);
 
   /// No description provided for @ownerQueueTab.
   ///
@@ -884,6 +1004,30 @@ abstract class AppLocalizations {
   /// **'Ticket updated.'**
   String get ticketUpdated;
 
+  /// No description provided for @connectionLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get connectionLive;
+
+  /// No description provided for @connectionConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting'**
+  String get connectionConnecting;
+
+  /// No description provided for @connectionOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get connectionOffline;
+
+  /// No description provided for @reconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get reconnecting;
+
   /// No description provided for @queueActionFailed.
   ///
   /// In en, this message translates to:
@@ -983,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @noShowAction.
   ///
   /// In en, this message translates to:
-  /// **'No-show'**
+  /// **'Didn\'t arrive'**
   String get noShowAction;
 
   /// No description provided for @addWalkInAction.
@@ -1019,7 +1163,7 @@ abstract class AppLocalizations {
   /// No description provided for @noShowConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Mark this ticket as a no-show?'**
+  /// **'Mark this ticket as didn\'t arrive?'**
   String get noShowConfirmTitle;
 
   /// No description provided for @noShowConfirmBody.
@@ -1081,6 +1225,366 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes} min'**
   String serviceDuration(int minutes);
+
+  /// No description provided for @themeModeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// No description provided for @themeModeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
+  /// No description provided for @themeModeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeModeSystem;
+
+  /// No description provided for @themeModeMinimal.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimal'**
+  String get themeModeMinimal;
+
+  /// No description provided for @switchThemeToDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to dark mode'**
+  String get switchThemeToDark;
+
+  /// No description provided for @switchThemeToLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to light mode'**
+  String get switchThemeToLight;
+
+  /// No description provided for @devGalleryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Design system gallery'**
+  String get devGalleryTitle;
+
+  /// No description provided for @positionCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'POSITION'**
+  String get positionCaps;
+
+  /// No description provided for @nowServingCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'NOW SERVING'**
+  String get nowServingCaps;
+
+  /// No description provided for @nextCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'NEXT'**
+  String get nextCaps;
+
+  /// No description provided for @ticketCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'TICKET'**
+  String get ticketCaps;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @galleryTokensSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens & modes'**
+  String get galleryTokensSection;
+
+  /// No description provided for @galleryButtonsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Buttons & pills'**
+  String get galleryButtonsSection;
+
+  /// No description provided for @galleryInputsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Search, chips & switches'**
+  String get galleryInputsSection;
+
+  /// No description provided for @galleryTicketSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Ticket plate, dial & LED'**
+  String get galleryTicketSection;
+
+  /// No description provided for @galleryNavSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom navigation'**
+  String get galleryNavSection;
+
+  /// No description provided for @oneHourAlertArmed.
+  ///
+  /// In en, this message translates to:
+  /// **'1-HR ALERT ARMED'**
+  String get oneHourAlertArmed;
+
+  /// No description provided for @peopleAheadCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'PEOPLE AHEAD: {count}'**
+  String peopleAheadCaps(int count);
+
+  /// No description provided for @rangeCaps.
+  ///
+  /// In en, this message translates to:
+  /// **'RANGE: {min}–{max} MIN'**
+  String rangeCaps(String min, String max);
+
+  /// No description provided for @leaveQueue.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave Queue'**
+  String get leaveQueue;
+
+  /// No description provided for @estimatedWaitShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated wait: ~{minutes} min'**
+  String estimatedWaitShort(String minutes);
+
+  /// No description provided for @liveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveBadge;
+
+  /// No description provided for @openWaitLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN · {minutes}m WAIT'**
+  String openWaitLabel(String minutes);
+
+  /// No description provided for @viewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewAction;
+
+  /// No description provided for @saveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get saveProfile;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile saved.'**
+  String get profileSaved;
+
+  /// No description provided for @savingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving…'**
+  String get savingLabel;
+
+  /// No description provided for @phoneFieldLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phoneFieldLabel;
+
+  /// No description provided for @phoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number (7–32 characters).'**
+  String get phoneInvalid;
+
+  /// No description provided for @fullNameTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 2 characters.'**
+  String get fullNameTooShort;
+
+  /// No description provided for @appearanceSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearanceSection;
+
+  /// No description provided for @accessibilitySection.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessibility'**
+  String get accessibilitySection;
+
+  /// No description provided for @accountSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountSection;
+
+  /// No description provided for @themeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeLabel;
+
+  /// No description provided for @minimalModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'MINIMAL MODE'**
+  String get minimalModeLabel;
+
+  /// No description provided for @minimalModeHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat high-contrast borders, 56dp targets, no animations.'**
+  String get minimalModeHelp;
+
+  /// No description provided for @reduceMotionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get reduceMotionLabel;
+
+  /// No description provided for @reduceMotionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable transition and dial animations.'**
+  String get reduceMotionHelp;
+
+  /// No description provided for @urduNumeralsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Urdu numerals'**
+  String get urduNumeralsLabel;
+
+  /// No description provided for @urduNumeralsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Display Urdu digits (۰-۹) when Urdu is active.'**
+  String get urduNumeralsHelp;
+
+  /// No description provided for @voiceEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice announcements'**
+  String get voiceEnabledLabel;
+
+  /// No description provided for @voiceFrequencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcement frequency'**
+  String get voiceFrequencyLabel;
+
+  /// No description provided for @voiceEveryChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Every queue update'**
+  String get voiceEveryChange;
+
+  /// No description provided for @livePreviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live text preview'**
+  String get livePreviewTitle;
+
+  /// No description provided for @livePreviewBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated wait 12 min — Your place in line is ready.'**
+  String get livePreviewBody;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @currentPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password'**
+  String get currentPasswordLabel;
+
+  /// No description provided for @newPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// No description provided for @changePasswordButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Update password'**
+  String get changePasswordButton;
+
+  /// No description provided for @passwordChangedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Password updated.'**
+  String get passwordChangedSuccess;
+
+  /// No description provided for @wrongCurrentPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Current password is incorrect.'**
+  String get wrongCurrentPassword;
+
+  /// No description provided for @signOutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out of QueueLess?'**
+  String get signOutConfirmTitle;
+
+  /// No description provided for @signOutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need to sign in again to view your tickets.'**
+  String get signOutConfirmBody;
+
+  /// No description provided for @preferencesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get preferencesSaved;
+
+  /// No description provided for @preferencesSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings. Try again.'**
+  String get preferencesSaveFailed;
+
+  /// No description provided for @backLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get backLabel;
+
+  /// No description provided for @helpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get helpTitle;
+
+  /// No description provided for @closeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeAction;
+
+  /// No description provided for @undoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undoAction;
 }
 
 class _AppLocalizationsDelegate

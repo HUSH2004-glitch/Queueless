@@ -114,7 +114,7 @@
   "statusServing": "Being served",
   "statusCompleted": "Completed",
   "statusCancelled": "Cancelled",
-  "statusNoShow": "No-show",
+  "statusNoShow": "Didn't arrive",
   "statusExpired": "Expired",
   "cancelTicket": "Cancel ticket",
   "cancelTicketTitle": "Cancel this ticket?",
@@ -129,6 +129,60 @@
   "profileLanguage": "Language",
   "profileName": "Name",
   "profileEmail": "Email",
+  "accessibilityTitle": "Accessibility",
+  "accessibilityIntro": "Adjust text, contrast, controls, and spoken ticket updates.",
+  "accessibilitySettings": "Accessibility settings",
+  "accessibilitySettingsSaved": "Accessibility settings saved.",
+  "textScaleLabel": "Text size",
+  "textScaleHelp": "Choose a size from 100% to 200%.",
+  "textScaleValue": "{percentage}%",
+  "@textScaleValue": {
+    "placeholders": {
+      "percentage": {
+        "type": "int"
+      }
+    }
+  },
+  "highContrastLabel": "High contrast",
+  "highContrastHelp": "Use stronger colors for clearer visual contrast.",
+  "largeButtonsLabel": "Large buttons",
+  "largeButtonsHelp": "Use taller buttons with larger touch targets.",
+  "announcementFrequencyLabel": "Spoken ticket announcement",
+  "announcementsOff": "Off",
+  "announceOnceWhenCalled": "Once when I am called",
+  "saveAccessibilitySettings": "Save accessibility settings",
+  "yourTurnIsNext": "Your turn is next",
+  "speechUnavailable": "Speech announcement could not be played on this device.",
+  "ticketFactSemantics": "{label}: {value}",
+  "@ticketFactSemantics": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketSummarySemantics": "{ticket}, {status}",
+  "@ticketSummarySemantics": {
+    "placeholders": {
+      "ticket": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "queueStatusSemantics": "Queue status: {status}",
+  "@queueStatusSemantics": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "ownerQueueTab": "Queue",
   "ownerBusinessTab": "Business",
   "ownerQueueTitle": "Queue dashboard",
@@ -162,6 +216,10 @@
   "deactivateServiceBody": "Customers will no longer be able to select it. Existing tickets are kept.",
   "queueUpdated": "Queue updated.",
   "ticketUpdated": "Ticket updated.",
+  "connectionLive": "Live",
+  "connectionConnecting": "Connecting",
+  "connectionOffline": "Offline",
+  "reconnecting": "Reconnecting…",
   "queueActionFailed": "Could not update the queue. Refresh and try again.",
   "ticketActionFailed": "Could not update the ticket. Refresh and try again.",
   "nowServingTitle": "Now serving",
@@ -185,13 +243,13 @@
   "callNextAction": "Call next",
   "startServingAction": "Start serving",
   "completeAction": "Complete",
-  "noShowAction": "No-show",
+  "noShowAction": "Didn't arrive",
   "addWalkInAction": "Add walk-in",
   "closeQueueConfirmTitle": "Close this queue?",
   "closeQueueConfirmBody": "Waiting and called tickets will expire. A serving ticket can still be completed.",
   "completeConfirmTitle": "Complete this service?",
   "completeConfirmBody": "This records the service duration and finishes the ticket.",
-  "noShowConfirmTitle": "Mark this ticket as a no-show?",
+  "noShowConfirmTitle": "Mark this ticket as didn't arrive?",
   "noShowConfirmBody": "This ticket will leave the active queue.",
   "confirmAction": "Confirm",
   "cancelAction": "Cancel",
@@ -208,5 +266,96 @@
         "type": "int"
       }
     }
-  }
+  },
+  "themeModeLight": "Light",
+  "themeModeDark": "Dark",
+  "themeModeSystem": "System",
+  "themeModeMinimal": "Minimal",
+  "switchThemeToDark": "Switch to dark mode",
+  "switchThemeToLight": "Switch to light mode",
+  "devGalleryTitle": "Design system gallery",
+  "positionCaps": "POSITION",
+  "nowServingCaps": "NOW SERVING",
+  "nextCaps": "NEXT",
+  "ticketCaps": "TICKET",
+  "clearSearch": "Clear search",
+  "galleryTokensSection": "Tokens & modes",
+  "galleryButtonsSection": "Buttons & pills",
+  "galleryInputsSection": "Search, chips & switches",
+  "galleryTicketSection": "Ticket plate, dial & LED",
+  "galleryNavSection": "Bottom navigation",
+  "oneHourAlertArmed": "1-HR ALERT ARMED",
+  "peopleAheadCaps": "PEOPLE AHEAD: {count}",
+  "@peopleAheadCaps": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rangeCaps": "RANGE: {min}–{max} MIN",
+  "@rangeCaps": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "leaveQueue": "Leave Queue",
+  "estimatedWaitShort": "Estimated wait: ~{minutes} min",
+  "@estimatedWaitShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "liveBadge": "LIVE",
+  "openWaitLabel": "OPEN · {minutes}m WAIT",
+  "@openWaitLabel": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAction": "View",
+  "saveProfile": "Save",
+  "profileSaved": "Profile saved.",
+  "savingLabel": "Saving…",
+  "phoneFieldLabel": "Phone",
+  "phoneInvalid": "Enter a valid phone number (7–32 characters).",
+  "fullNameTooShort": "Use at least 2 characters.",
+  "appearanceSection": "Appearance",
+  "accessibilitySection": "Accessibility",
+  "accountSection": "Account",
+  "themeLabel": "Theme",
+  "minimalModeLabel": "MINIMAL MODE",
+  "minimalModeHelp": "Flat high-contrast borders, 56dp targets, no animations.",
+  "reduceMotionLabel": "Reduce motion",
+  "reduceMotionHelp": "Disable transition and dial animations.",
+  "urduNumeralsLabel": "Urdu numerals",
+  "urduNumeralsHelp": "Display Urdu digits (۰-۹) when Urdu is active.",
+  "voiceEnabledLabel": "Voice announcements",
+  "voiceFrequencyLabel": "Announcement frequency",
+  "voiceEveryChange": "Every queue update",
+  "livePreviewTitle": "Live text preview",
+  "livePreviewBody": "Estimated wait 12 min — Your place in line is ready.",
+  "changePasswordTitle": "Change password",
+  "currentPasswordLabel": "Current password",
+  "newPasswordLabel": "New password",
+  "changePasswordButton": "Update password",
+  "passwordChangedSuccess": "Password updated.",
+  "wrongCurrentPassword": "Current password is incorrect.",
+  "signOutConfirmTitle": "Sign out of QueueLess?",
+  "signOutConfirmBody": "You will need to sign in again to view your tickets.",
+  "preferencesSaved": "Settings saved.",
+  "preferencesSaveFailed": "Could not save settings. Try again.",
+  "backLabel": "Back",
+  "helpTitle": "Help",
+  "closeAction": "Close",
+  "undoAction": "Undo"
 }

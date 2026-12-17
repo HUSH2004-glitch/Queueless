@@ -15,6 +15,7 @@ from starlette import status
 
 from app.core.database import get_db
 from app.features.auth.deps import get_current_user
+from app.features.auth.models import User
 from app.features.queues.models import Queue
 from app.features.queues.service import get_public_queue_snapshot
 from app.features.realtime.manager import manager
@@ -69,3 +70,35 @@ async def queue_updates(
         pass
     finally:
         await manager.disconnect(queue_id, websocket)
+
+
+@router.websocket("/ws/notifications")
+async def notification_updates(
+    websocket: WebSocket,
+    token: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+) -> None:
+    """Authenticate and stream only notifications addressed to this user."""
+    credentials = (
+        HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
+        if token
+        else None
+    )
+    try:
+        current_user: User = get_current_user(credentials, db)
+    except HTTPException:
+        await websocket.close(
+            code=status.WS_1008_POLICY_VIOLATION,
+            reason="Invalid authentication credentials",
+        )
+        return
+
+    await websocket.accept()
+    await manager.connect_user(current_user.id, websocket)
+    try:
+        while True:
+            await websocket.receive_text()
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await manager.disconnect_user(current_user.id, websocket)

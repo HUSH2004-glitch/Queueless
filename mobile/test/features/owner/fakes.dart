@@ -101,12 +101,16 @@ class FakeQueueManagementRepository implements QueueManagementRepository {
   FakeQueueManagementRepository(this.dashboard);
 
   QueueDashboard dashboard;
+  int dashboardCalls = 0;
   final List<String> queueActions = [];
   final List<(String, String)> ticketActions = [];
   int walkInsAdded = 0;
 
   @override
-  Future<QueueDashboard> getDashboard(String businessId) async => dashboard;
+  Future<QueueDashboard> getDashboard(String businessId) async {
+    dashboardCalls++;
+    return dashboard;
+  }
 
   @override
   Future<void> queueAction(String queueId, String action) async {
