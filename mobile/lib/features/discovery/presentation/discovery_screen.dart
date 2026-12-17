@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/l10n/localized_text.dart';
 import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
@@ -251,7 +252,11 @@ class _BusinessCard extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      business.name,
+                      localizedText(
+                        english: business.name,
+                        urdu: business.nameUr,
+                        languageCode: Localizations.localeOf(context).languageCode,
+                      ),
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),

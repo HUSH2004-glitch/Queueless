@@ -5,6 +5,7 @@ import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/theme/motion.dart';
 import 'package:mobile/core/theme/neumorphism.dart';
 import 'package:mobile/core/theme/tokens.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
 
 /// Rotary 60-tick dial with progress arc and inset center well displaying
 /// `POSITION`, large monospace queue number, and estimated wait (`ETA`).
@@ -43,6 +44,32 @@ class PositionDial extends StatelessWidget {
     final displayNumber = '#${position.toString().padLeft(2, '0')}';
     final resolvedSemantics = semanticsLabel ?? '$label $position, $etaText';
     final centerSize = size * 0.62;
+
+    if (tokens.isMinimal) {
+      return Semantics(
+        container: true,
+        label: resolvedSemantics,
+        excludeSemantics: true,
+        child: NeuSurface(
+          variant: NeuSurfaceVariant.flat,
+          borderRadius: NeuRadii.card,
+          padding: const EdgeInsets.all(NeuSpacing.s24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(strings?.simplePosition ?? 'Position'),
+              const SizedBox(height: NeuSpacing.s8),
+              Text(
+                position.toString(),
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: NeuSpacing.s8),
+              Text(strings?.simpleEstimatedWait(etaText) ?? etaText),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Semantics(
       container: true,

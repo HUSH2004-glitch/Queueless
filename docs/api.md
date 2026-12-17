@@ -69,6 +69,54 @@ The owner app uses `/businesses/mine` to restore the profile after sign-in and
 the `/services/manage` route to retain visibility of deactivated services.
 Both routes enforce BUSINESS_OWNER ownership on the server.
 
+## Reports and admin triage
+
+Reporter endpoints accept CUSTOMER and BUSINESS_OWNER credentials:
+
+- `POST /reports` creates a report and returns `201`. Required JSON fields are
+  `category` (`COMPLAINT|QUERY|BUG|SUGGESTION`), `subject` (1–120 characters),
+  and `description` (1–2,000 characters). `related_business_id` and
+  `related_ticket_id` are optional UUIDs. A supplied related ID must exist; if
+  both are supplied, the ticket must belong to that business. A report may be
+  linked to any existing business or ticket.
+- `GET /reports/mine?limit=&offset=` lists only the caller's reports.
+- `GET /reports/{report_id}` returns the caller's report and public messages.
+  Internal admin notes are never included; another reporter's ID returns 404.
+- `POST /reports/{report_id}/messages` adds a reporter reply (1–2,000
+  characters) while the report is `OPEN` or `IN_REVIEW`. Replies on
+  `RESOLVED` or `REJECTED` reports return 409. Reporter payloads cannot set
+  `is_internal_note`.
+
+Each user may create at most five reports in any rolling hour. The sixth
+request returns 429 with `detail.code: "REPORT_RATE_LIMIT"`. New reports create
+persisted `report_created` notifications for every admin.
+
+Admin endpoints require an ADMIN credential:
+
+- `GET /admin/reports?status=&category=&search=&limit=&offset=` filters and
+  paginates reports. `search` matches subject, description, reporter email, or
+  reporter name. Defaults are 20 items; `limit` is 1–100.
+- `GET /admin/reports/{report_id}` returns the full conversation, including
+  internal notes.
+- `PATCH /admin/reports/{report_id}` accepts `status` and/or
+  `assigned_admin_id`. Assignment may be cleared with `null`, or set to an
+  active, unsuspended admin. Each admin change adds an audit log record.
+- `POST /admin/reports/{report_id}/messages` accepts `body` (1–2,000
+  characters) and optional `is_internal_note` (default `false`). Every admin
+  message is audited; internal notes are not sent to the reporter.
+
+Valid status changes are `OPEN → IN_REVIEW|RESOLVED|REJECTED`,
+`IN_REVIEW → OPEN|RESOLVED|REJECTED`, and `RESOLVED|REJECTED → IN_REVIEW`.
+Reopening a closed report clears `resolved_at`. A status change not in this
+graph returns 409. Status changes and public admin replies create persisted
+notifications for the reporter; their localization keys are
+`notificationReportStatusTitle` / `notificationReportStatusBody` and
+`notificationReportMessageTitle` / `notificationReportMessageBody`.
+New-report notifications use
+`notificationReportCreatedTitle` / `notificationReportCreatedBody`. Their
+parameters include `report_id`, and where applicable `subject` and `status`.
+All three key pairs have English and Urdu ARB entries.
+
 ## Notifications, feedback, and analytics
 
 Notifications are persisted as localization keys plus JSON `params`; the API
@@ -193,3 +241,11 @@ source of truth and can be retrieved through the inbox endpoints.
 Auth errors: 401 for missing/invalid credentials, 403 for disallowed roles, 409
 for an existing email or invalid queue/ticket state, and 422 for invalid request
 data. FastAPI returns the standard `detail` response body.
+
+## Reminder preferences
+
+`GET /api/v1/users/me/preferences` and `PUT /api/v1/users/me/preferences` include
+`reminders_enabled` and `reminder_minutes`. Allowed minutes are 5, 10, 15, 30,
+45, 60, 90, and 120; values must be unique and non-empty. Reminder jobs are
+internal worker records. The notification inbox and user WebSocket remain the
+delivery/read APIs.

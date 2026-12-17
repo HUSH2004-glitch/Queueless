@@ -1,5 +1,5 @@
 # QueueLess – plan.md (living handover document)
-Last updated: 2026-12-17, backend notifications/feedback/analytics phase completed.
+Last updated: 2026-12-17, v1 reminder scheduling implemented.
 
 ## 1. Overview & goals
 Virtual waiting room: customers join queues remotely, businesses run them from a phone. Working product, bilingual (English/Urdu), accessible, honest ETA range, real-time updates. Total cost: 0.
@@ -38,18 +38,25 @@ CUSTOMER, BUSINESS_OWNER, STAFF, ADMIN (seeded manually).
 - Design system verification: 56 Flutter tests passed (WCAG contrast ratios across all 3 modes, theme persistence, all 12 component widget tests, 3 gallery golden snapshots, plus all existing tests); `flutter analyze` clean (`No issues found!`); EN/UR ARB keys match (205 each)
 - Backend `features/preferences` & `features/auth` updates: Alembic migration `bb3d9f9de579` (`user_preferences` table with CHECK constraints), `GET /users/me/preferences` (auto-creates defaults), `PUT /users/me/preferences`, `PATCH /users/me` length validation + forbidden privileged fields, and `POST /users/me/change-password` (Argon2 + registration password rules); `alembic check` clean; 149 backend tests passed against `queueless_test`
 - Backend notifications/feedback/analytics: added localized-key notification inbox endpoints and recipient-only `/ws/notifications`, queue transaction hooks for join/position/your-turn/business cancel/expiry, completed-ticket customer feedback, and owner-only SQL analytics. Migrations `05a1477a7da2` and `1446fe3f6716` add the tables and safely rename `ticket_feedback` to `feedback`; current full backend result is 168 passed against PostgreSQL `queueless_test`.
+- Backend admin data layer: user/business suspension metadata, business verification, reports/messages, append-only audit logs, and the interactive one-time ADMIN seeder; revision `9d24935df1bf` is applied, `alembic check` is clean, and the full backend suite reports 178 passed.
+- Backend reports workflow: `/api/v1/reports` reporter create/list/detail/reply endpoints with hourly rate limit and related-ID validation; `/api/v1/admin/reports` filtering, detail, status/assignment updates, and messages; admin audit records and recipient-scoped persisted notifications. Existing report/admin tables were reused; no migration was needed.
+- Flutter reports feature: English/Urdu report center and form, category/length validation and counter, reporter conversation/reply UI, profile and owner entry points, and business/ticket shortcuts with related IDs prefilled.
+- Reports verification: full backend suite 192 passed against PostgreSQL `queueless_test`; `alembic check` reports no new operations; full Flutter suite 66 passed; `flutter analyze` clean; localization generation completed.
 - Flutter UI screens rebuilt with Functionalist Neumorphism (`NeuAppBar`, `NeuTextField`, `NeuBottomNav`, `TicketPlate`, `PositionDial`, `NeuPill`, `NeuChip`, `NeuSearchField`, `NeuButton`, `StatusDot`): Login, Register, Discover (02, dynamic `BusinessCategory.values` chips), Business Detail, Ticket Detail (01, `LIVE` WebSocket badge, `1-HR ALERT ARMED`, `PEOPLE AHEAD`, `RANGE`, `Leave Queue` tray), My Tickets List, and Profile/Settings wired to U1 endpoints (`GET/PUT /users/me/preferences`, `PATCH /users/me`, `POST /users/me/change-password`) with instant theme/Minimal/text-scale/reduce-motion/Urdu-numerals application; 57 Flutter tests passed and `flutter analyze` clean
 - Stage 1 follow-up: added reusable neumorphic icon, switch, slider, dropdown, dialog, snackbar/undo, offline banner, help sheet, progress indicator, skeleton, and list tile; aligned shared loading/empty/error states; added an app-bar accessibility shortcut and gallery examples
 - Stage 1 follow-up validated: `flutter gen-l10n` completed, `flutter analyze` reported no issues, all 59 Flutter tests passed, including 14 focused design-system tests; refreshed Light/Dark/Minimal gallery goldens
+- Localization follow-up: added ARB parity/placeholder and feature literal-string tests, device-language initialization with persisted EN/UR selection, stable `{code, detail, params}` backend error envelopes, nullable Urdu business/service fields, owner Urdu forms, localized display fallback, and the reviewed term glossary in `docs/glossary.md`. Migration `9325e654660a` was generated, shown, and applied.
+- Accessibility follow-up: Simple mode now persists locally before login and syncs after login, is reachable from auth/customer/owner/admin entry points, offers first launch guidance, enforces 56dp targets and 1.3x minimum scale, replaces the ticket dial with plain position/ETA text, and stops/deduplicates TTS announcements. Minimal gallery goldens were refreshed.
+- Phase 1 UI redesign checkpoint: selected `01_Ceramic_Jade` + `01_Ceramic_Jade_Playful`, wired the real runtime logo into shared/auth UI, reconciled Ceramic & Jade Light/Dark/Simple tokens, restored tracked test fonts required by golden loading, and verified 71 Flutter tests plus a successful web build. Details and unverified manual checks are in `docs/ui-redesign-progress.md`.
 
 ## 5. In progress
-Backend notifications, feedback, and analytics are implemented and verified. Flutter notification, feedback, and analytics UI/tests are next; manual browser review and owner screen restyling remain outstanding.
+Admin console foundation and v1 in-process reminder scheduling are implemented. Reminder jobs, schedule versions, preference validation, queue rescheduling, SKIP LOCKED worker retries, Flutter settings, and ticket reminder state are present. Admin report inbox/detail, announcements, notification bell data, focused Flutter reminder tests, and manual visual comparison remain.
 
 ## 6. Not implemented
 Flutter notification bell/inbox/toast/voice, feedback sheet, analytics cards/charts and their widget tests; owner dashboard/business restyle, manual browser review, deployment, and v2 Redis/Celery/Docker/FCM.
 
 ## 7. Known bugs / issues
-No known functional bugs. The existing Starlette/httpx deprecation warning remains. `flutter analyze` reports no issues (`No issues found!`).
+No known functional bugs. The existing Starlette/httpx TestClient deprecation warning remains. `flutter analyze` reports no issues (`No issues found!`).
 
 ## 8. Key decisions
 See docs/decisions.md (D-001…D-021). Approved: walk-in tickets, queue_sessions, bilingual UI, phased Redis/Celery/Docker.
@@ -64,12 +71,11 @@ backend/.env (never committed): DATABASE_URL, JWT_SECRET, ENV, CORS_ORIGINS. Tes
 docs/dev-guide.md Part 1–4.
 
 ## 12. Current phase
-Backend notifications/feedback/analytics are complete. The test database full suite reports 168 passed and Alembic schema check is clean. The table-name correction is a data-preserving rename migration. Flutter implementation/tests for these three features are the next phase; manual design comparison and owner counter-deck restyle remain pending.
+Phase 1 Ceramic & Jade branding/auth checkpoint is complete. The focused Phase 1 suite reports 23 passed; the full Flutter suite reports 71 passed; the three design-gallery goldens were regenerated from the rendered widgets and pass; the web build completed. `flutter analyze` reports no errors but exits with 40 existing warnings/info. See `docs/ui-redesign-progress.md` for the exact evidence and manual-review limits.
 
 ## 13. EXACT NEXT TASK
-1. Implement the Flutter notification bell/inbox/live toast and optional voice announcement, completed-ticket feedback sheet, and analytics cards/charts against the new APIs.
-2. Localize all new UI strings in English/Urdu ARBs, support RTL and Simple mode, and test badge/inbox/read actions, feedback validation/submit/skip, analytics empty/data/loading/error, and every new button.
-3. Run `flutter gen-l10n`, `flutter analyze`, and `flutter test`; after that, resume the owner counter-deck restyle and manual Light/Dark/Minimal comparison.
+1. Owner reviews and stages the Phase 1 diff, then creates the checkpoint commit.
+2. After the checkpoint, start Phase 2 only: Ceramic & Jade Discover and Live Ticket, preserving auth and shared branding foundations.
 
 ## 14. Notes
 - UTC in DB; UI shows Asia/Karachi.

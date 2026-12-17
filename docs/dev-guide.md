@@ -210,6 +210,24 @@ turn is next" announcement occurs once when the owner calls the ticket. Set
 the app to Urdu and repeat on the settings, ticket, and queue screens; check
 right-to-left alignment, clipped labels, dialog actions, and touch targets.
 
+## Create the initial administrator (Windows)
+
+After applying the current Alembic migrations to the development database,
+open PowerShell in the `backend` folder, activate the project's virtual
+environment if needed, and run:
+
+```powershell
+Set-Location path\to\queueless\backend
+.\.venv\Scripts\Activate.ps1
+python -m scripts.create_admin
+```
+
+Enter the admin email when prompted, then enter and confirm the password.
+Password input is hidden by the terminal and is never printed by the script.
+Use 8–128 characters with at least one letter and one number. The script uses
+the database URL from `backend/.env`, stores only an Argon2 hash, and refuses
+an email address that already exists.
+
 # PART 5 – Working with the AI agent (every phase)
 **Setup once:** keep `plan.md` and `docs/` in the repo. Tell the agent in every new session:
 > "Read plan.md and docs/ first. Inspect the repo and git status. Continue from 'EXACT NEXT TASK'. Locked stack: do not change it. Explain every file (purpose, classes, functions, parameters, returns, data flow). Write tests. Give complete files with paths. Update plan.md at the end."
@@ -252,6 +270,15 @@ Suggested free setup (verify each service's current free terms first):
 
 # PART 7 – Later (v2): Docker, Redis, Celery
 Learn them one at a time after v1 works: (1) Docker Compose with only PostgreSQL, (2) add Redis, (3) Celery worker sending notification jobs, (4) Celery Beat, (5) FCM. Each is one phase with its own tests; v1 code does not need rewriting.
+
+## Verify v1 reminders
+
+Reminder delivery is intentionally in-process and only reaches an app that is
+open and connected. In Profile, enable **Reminders** and select one or more
+times. Join a queue, then inspect `notification_jobs` in pgAdmin; queue
+mutations cancel old PENDING rows and create rows with a new `schedule_version`.
+The worker checks due rows every 30 seconds. FCM, Celery, and Redis are not
+required or used in v1.
 
 # PART 8 – Concepts in plain words
 - **Walk-in ticket:** a person standing in the shop without the app. Staff taps "Add walk-in", types "Ali", and Ali gets a numbered ticket in the same line. Without it the app-line and real line would differ and app users would always jump ahead.

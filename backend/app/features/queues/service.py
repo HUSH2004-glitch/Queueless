@@ -15,6 +15,7 @@ from app.features.notifications.service import (
     NotificationType,
     create_notification,
 )
+from app.features.notifications.scheduler import schedule_queue_reminders
 from app.features.prediction.service import estimate_ticket_etas
 from app.features.queues.models import (
     ACTIVE_TICKET_STATUSES,
@@ -43,6 +44,9 @@ _PENDING_NOTIFICATION_KEY = "queueless_pending_notification_pushes"
 def _commit(db: Session) -> None:
     """Commit staged queue notifications, then push them to user sockets."""
     pending = db.info.pop(_PENDING_NOTIFICATION_KEY, [])
+    queue_ids = db.info.pop("queueless_reminder_queue_ids", set())
+    for queue_id in queue_ids:
+        schedule_queue_reminders(db, queue_id)
     messages: list[tuple[UUID, dict[str, object]]] = []
     for notification in pending:
         db.refresh(notification)
@@ -74,6 +78,10 @@ def _add_notification(
         params,
     )
     db.info.setdefault(_PENDING_NOTIFICATION_KEY, []).append(notification)
+
+
+def _schedule_reminders(db: Session, queue_id: UUID) -> None:
+    db.info.setdefault("queueless_reminder_queue_ids", set()).add(queue_id)
 
 
 def _ticket_notification_params(
@@ -150,6 +158,7 @@ def _lock_queue(db: Session, queue_id: UUID) -> Queue:
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Queue not found",
         )
+    _schedule_reminders(db, queue.id)
     return queue
 
 
@@ -314,6 +323,20 @@ def _ticket_view(db: Session, ticket: Ticket) -> TicketRead:
 
 def open_queue(db: Session, queue_id: UUID, actor_id: UUID) -> QueueStateRead:
     queue = _lock_queue(db, queue_id)
+    business = db.get(Business, queue.business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found",
+        )
+    if business.suspended_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "BUSINESS_SUSPENDED",
+                "message": "A suspended business cannot open its queue",
+            },
+        )
     if queue.status != QueueStatus.CLOSED or _active_session(db, queue.id) is not None:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -548,6 +571,20 @@ def join_queue(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only customers may join a queue",
+        )
+    business = db.get(Business, queue.business_id)
+    if business is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found",
+        )
+    if business.suspended_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "BUSINESS_SUSPENDED",
+                "message": "Customers cannot join a suspended business queue",
+            },
         )
     _require_open_queue(queue)
     session = _require_active_session(db, queue.id)

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/theme/theme_controller.dart';
 import 'package:mobile/core/theme/tokens.dart';
@@ -7,6 +9,7 @@ import 'package:mobile/features/profile/data/user_preferences.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const urduNumeralsStorageKey = 'urdu_numerals_enabled';
+const localPreferencesStorageKey = 'local_user_preferences';
 
 enum SaveFeedbackStatus { idle, saving, saved, error }
 
@@ -32,14 +35,26 @@ class ProfilePreferencesController extends AsyncNotifier<UserPreferences> {
   Future<UserPreferences> build() async {
     final prefsStorage = await SharedPreferences.getInstance();
     final urduNumerals = prefsStorage.getBool(urduNumeralsStorageKey) ?? false;
+    final localJson = prefsStorage.getString(localPreferencesStorageKey);
+    final local = localJson == null
+        ? UserPreferences.defaults.copyWith(urduNumerals: urduNumerals)
+        : UserPreferences.fromJson(
+            jsonDecode(localJson) as Map<String, dynamic>,
+            urduNumerals: urduNumerals,
+          );
     final user = ref.watch(authProvider).asData?.value;
     if (user == null) {
-      return UserPreferences.defaults.copyWith(urduNumerals: urduNumerals);
+      await _syncThemeController(local);
+      return local;
     }
 
     try {
       final remote = await ref.read(profileRepositoryProvider).getPreferences();
-      final merged = remote.copyWith(urduNumerals: urduNumerals);
+      final merged = localJson != null
+          ? await ref
+                .read(profileRepositoryProvider)
+                .updatePreferences(local.copyWith(urduNumerals: urduNumerals))
+          : remote.copyWith(urduNumerals: urduNumerals);
       await _syncThemeController(merged);
       return merged;
     } catch (_) {
@@ -63,9 +78,13 @@ class ProfilePreferencesController extends AsyncNotifier<UserPreferences> {
         .read(preferencesSaveStatusProvider.notifier)
         .setStatus(SaveFeedbackStatus.saving);
     await _syncThemeController(next);
+    final storage = await SharedPreferences.getInstance();
+    await storage.setString(
+      localPreferencesStorageKey,
+      jsonEncode(next.toLocalJson()),
+    );
 
     if (next.urduNumerals != previous.urduNumerals) {
-      final storage = await SharedPreferences.getInstance();
       await storage.setBool(urduNumeralsStorageKey, next.urduNumerals);
     }
 

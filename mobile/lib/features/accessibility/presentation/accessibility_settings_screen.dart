@@ -4,7 +4,42 @@ import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
+import 'package:mobile/features/profile/application/profile_preferences_provider.dart';
+import 'package:mobile/features/profile/data/user_preferences.dart';
 import 'package:mobile/shared/widgets/primary_button.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+const accessibilityOfferShownKey = 'accessibility_offer_shown';
+
+Future<void> maybeShowAccessibilityOffer(BuildContext context) async {
+  await Future<void>.delayed(const Duration(milliseconds: 1500));
+  if (!context.mounted) return;
+  final storage = await SharedPreferences.getInstance();
+  if (storage.getBool(accessibilityOfferShownKey) ?? false) return;
+  await storage.setBool(accessibilityOfferShownKey, true);
+  if (!context.mounted) return;
+  final strings = AppLocalizations.of(context)!;
+  ScaffoldMessenger.of(context).showMaterialBanner(
+    MaterialBanner(
+      content: Text(
+        '${strings.accessibilityOfferTitle}: ${strings.accessibilityOfferBody}',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => ScaffoldMessenger.of(context).hideCurrentMaterialBanner(),
+          child: Text(strings.notNow),
+        ),
+        TextButton(
+          onPressed: () {
+            ScaffoldMessenger.of(context).hideCurrentMaterialBanner();
+            openAccessibilitySettings(context);
+          },
+          child: Text(strings.openAccessibilitySettings),
+        ),
+      ],
+    ),
+  );
+}
 
 Future<void> openAccessibilitySettings(BuildContext context) {
   return Navigator.of(context).push(
@@ -45,6 +80,9 @@ class _AccessibilitySettingsScreenState
         ?.value
         ?.accessibilityPreferences;
     final preferences = _dirty ? _draft : savedPreferences ?? _draft;
+    final profilePreferences =
+        ref.watch(profilePreferencesProvider).asData?.value ??
+        UserPreferences.defaults;
     return Scaffold(
       appBar: AppBar(title: Text(strings.accessibilityTitle)),
       body: ListView(
@@ -159,6 +197,19 @@ class _AccessibilitySettingsScreenState
             isLoading: _saving,
             onPressed: _saving ? null : () => _save(preferences),
           ),
+          const SizedBox(height: 16),
+          CheckboxListTile(
+            key: const Key('accessibility-simple-mode'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(strings.minimalModeLabel),
+            subtitle: Text(strings.minimalModeHelp),
+            value: profilePreferences.minimalMode,
+            onChanged: (value) => ref
+                .read(profilePreferencesProvider.notifier)
+                .updatePreferences(
+                  profilePreferences.copyWith(minimalMode: value),
+                ),
+          ),
         ],
       ),
     );
@@ -168,9 +219,30 @@ class _AccessibilitySettingsScreenState
     final strings = AppLocalizations.of(context)!;
     setState(() => _saving = true);
     try {
-      await ref
-          .read(authProvider.notifier)
-          .updateAccessibilityPreferences(preferences);
+      final user = ref.read(authProvider).asData?.value;
+      if (user != null) {
+        await ref
+            .read(authProvider.notifier)
+            .updateAccessibilityPreferences(preferences);
+      }
+      if (user == null) {
+        final current =
+            ref.read(profilePreferencesProvider).asData?.value ??
+            UserPreferences.defaults;
+        await ref
+            .read(profilePreferencesProvider.notifier)
+            .updatePreferences(
+              current.copyWith(
+                textScale: preferences.textScale,
+                highContrast: preferences.highContrast,
+                largeButtons: preferences.largeButtons,
+                voiceEnabled:
+                    preferences.announcementFrequency !=
+                    AnnouncementFrequency.off,
+                voiceFrequency: preferences.announcementFrequency.apiValue,
+              ),
+            );
+      }
       _dirty = false;
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(

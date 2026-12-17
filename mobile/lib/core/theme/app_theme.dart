@@ -219,7 +219,7 @@ ThemeData buildAppTheme({
   );
 }
 
-/// Computes the effective [TextScaler], guaranteeing `>= 1.15` in Minimal mode.
+/// Computes the effective [TextScaler], guaranteeing `>= 1.3` in Minimal mode.
 TextScaler effectiveTextScaler(
   MediaQueryData media, {
   required double userScale,

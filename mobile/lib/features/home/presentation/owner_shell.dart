@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/network/api_exception.dart';
+import 'package:mobile/core/router/app_router.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
 import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/business_profile/application/business_profile_provider.dart';
@@ -34,6 +36,12 @@ class _OwnerShellState extends ConsumerState<OwnerShell> {
         ),
         actions: [
           const LanguageSwitcher(),
+          IconButton(
+            key: const Key('ownerHelpAndReportsButton'),
+            tooltip: strings.helpAndReports,
+            onPressed: () => context.push(reportsPath),
+            icon: const Icon(Icons.support_agent_rounded),
+          ),
           IconButton(
             key: const Key('owner-accessibility-settings'),
             tooltip: strings.accessibilitySettings,

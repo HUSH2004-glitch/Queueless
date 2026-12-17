@@ -105,6 +105,8 @@ class Ticket(Base):
     sequence_no: Mapped[int] = mapped_column(Integer)
     status: Mapped[TicketStatus] = mapped_column(
         Enum(TicketStatus, native_enum=False, create_constraint=True, length=12), default=TicketStatus.WAITING)
+    # Incremented whenever the queue ETA changes so pending reminders become stale.
+    schedule_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     # Opaque id for QR codes (contains no personal data).
     qr_ref: Mapped[uuid.UUID] = mapped_column(unique=True, default=uuid.uuid4)
     joined_at: Mapped[datetime] = mapped_column(

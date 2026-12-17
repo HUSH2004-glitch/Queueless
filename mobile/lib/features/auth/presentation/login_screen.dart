@@ -11,6 +11,7 @@ import 'package:mobile/shared/widgets/neu_app_bar.dart';
 import 'package:mobile/shared/widgets/neu_button.dart';
 import 'package:mobile/shared/widgets/neu_surface.dart';
 import 'package:mobile/shared/widgets/neu_text_field.dart';
+import 'package:mobile/shared/widgets/brand_logo.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -24,6 +25,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowAccessibilityOffer(context);
+    });
+  }
 
   @override
   void dispose() {
@@ -75,6 +84,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const Center(child: BrandLogo(compact: true)),
+                      const SizedBox(height: NeuSpacing.s24),
                       Text(
                         strings.loginTitle,
                         style: Theme.of(context).textTheme.headlineMedium,

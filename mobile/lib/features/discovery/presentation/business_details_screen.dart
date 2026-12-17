@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/l10n/localized_text.dart';
 import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/core/router/app_router.dart';
@@ -120,7 +121,11 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      business.name,
+                      localizedText(
+                        english: business.name,
+                        urdu: business.nameUr,
+                        languageCode: Localizations.localeOf(context).languageCode,
+                      ),
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                   ),
@@ -149,7 +154,13 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
               ],
               if (business.description != null) ...[
                 const SizedBox(height: NeuSpacing.s12),
-                Text(business.description!),
+                Text(
+                  localizedText(
+                    english: business.description!,
+                    urdu: business.descriptionUr,
+                    languageCode: Localizations.localeOf(context).languageCode,
+                  ),
+                ),
               ],
             ],
           ),
@@ -194,7 +205,14 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
                           value: service.id,
                           child: Text(
                             formatLocaleDigits(
-                              '${service.name} · ${strings.serviceDuration(service.expectedDurationMin)}',
+                              [
+                                localizedText(
+                                  english: service.name,
+                                  urdu: service.nameUr,
+                                  languageCode: Localizations.localeOf(context).languageCode,
+                                ),
+                                strings.serviceDuration(service.expectedDurationMin),
+                              ].join(' · '),
                               locale: locale,
                               useUrduNumerals: useUrduNumerals,
                             ),
@@ -226,6 +244,15 @@ class _BusinessDetailsScreenState extends ConsumerState<BusinessDetailsScreen> {
               ],
             ],
           ),
+        ),
+        const SizedBox(height: NeuSpacing.s16),
+        NeuButton(
+          key: const Key('reportBusinessProblemButton'),
+          label: strings.reportProblem,
+          variant: NeuButtonVariant.secondary,
+          icon: Icons.flag_outlined,
+          onPressed: () =>
+              context.push(reportCreateLocation(businessId: business.id)),
         ),
       ],
     );

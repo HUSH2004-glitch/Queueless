@@ -45,6 +45,8 @@ def update_preferences(
     prefs.reduce_motion = payload.reduce_motion
     prefs.voice_enabled = payload.voice_enabled
     prefs.voice_frequency = payload.voice_frequency
+    prefs.reminder_minutes = payload.reminder_minutes
+    prefs.reminders_enabled = payload.reminders_enabled
     prefs.updated_at = datetime.now(timezone.utc)
     db.commit()
     db.refresh(prefs)

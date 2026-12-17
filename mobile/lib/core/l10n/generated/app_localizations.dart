@@ -1331,8 +1331,62 @@ abstract class AppLocalizations {
   /// No description provided for @oneHourAlertArmed.
   ///
   /// In en, this message translates to:
-  /// **'1-HR ALERT ARMED'**
+  /// **'REMINDER ARMED'**
   String get oneHourAlertArmed;
+
+  /// No description provided for @remindersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersTitle;
+
+  /// No description provided for @remindersExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'We estimate your turn; the time can change.'**
+  String get remindersExplanation;
+
+  /// No description provided for @remindersEnabledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me before my turn'**
+  String get remindersEnabledLabel;
+
+  /// No description provided for @reminderMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String reminderMinutes(int minutes);
+
+  /// No description provided for @reminderArmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder armed: {minutes} before'**
+  String reminderArmed(String minutes);
+
+  /// No description provided for @notificationReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn reminder'**
+  String get notificationReminderTitle;
+
+  /// No description provided for @notificationReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn is estimated in {reminder_minutes} minutes.'**
+  String notificationReminderBody(int reminder_minutes);
+
+  /// No description provided for @notificationNearTurnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn is near'**
+  String get notificationNearTurnTitle;
+
+  /// No description provided for @notificationNearTurnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn is near. Please stay ready.'**
+  String get notificationNearTurnBody;
 
   /// No description provided for @peopleAheadCaps.
   ///
@@ -1585,6 +1639,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get undoAction;
+
+  /// No description provided for @helpAndReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Help and reports'**
+  String get helpAndReports;
+
+  /// No description provided for @myReports.
+  ///
+  /// In en, this message translates to:
+  /// **'My reports'**
+  String get myReports;
+
+  /// No description provided for @newReport.
+  ///
+  /// In en, this message translates to:
+  /// **'New report'**
+  String get newReport;
+
+  /// No description provided for @noReports.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not sent any reports yet.'**
+  String get noReports;
+
+  /// No description provided for @reportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get reportProblem;
+
+  /// No description provided for @reportCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'What is this about?'**
+  String get reportCategory;
+
+  /// No description provided for @reportCategoryComplaint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complaint'**
+  String get reportCategoryComplaint;
+
+  /// No description provided for @reportCategoryQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get reportCategoryQuery;
+
+  /// No description provided for @reportCategoryBug.
+  ///
+  /// In en, this message translates to:
+  /// **'Bug'**
+  String get reportCategoryBug;
+
+  /// No description provided for @reportCategorySuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestion'**
+  String get reportCategorySuggestion;
+
+  /// No description provided for @reportCategoryRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a report category.'**
+  String get reportCategoryRequired;
+
+  /// No description provided for @reportSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get reportSubject;
+
+  /// No description provided for @reportDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get reportDescription;
+
+  /// No description provided for @reportSubjectRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a subject.'**
+  String get reportSubjectRequired;
+
+  /// No description provided for @reportSubjectTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 120 characters or fewer.'**
+  String get reportSubjectTooLong;
+
+  /// No description provided for @reportDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the issue.'**
+  String get reportDescriptionRequired;
+
+  /// No description provided for @reportDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 2,000 characters or fewer.'**
+  String get reportDescriptionTooLong;
+
+  /// No description provided for @reportDescriptionCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/2000'**
+  String reportDescriptionCounter(int count);
+
+  /// No description provided for @submitReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit report'**
+  String get submitReport;
+
+  /// No description provided for @reportSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your report was submitted.'**
+  String get reportSubmitted;
+
+  /// No description provided for @reportRateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have reached the limit of five reports per hour.'**
+  String get reportRateLimit;
+
+  /// No description provided for @reportStatusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get reportStatusOpen;
+
+  /// No description provided for @reportStatusInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get reportStatusInReview;
+
+  /// No description provided for @reportStatusResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Resolved'**
+  String get reportStatusResolved;
+
+  /// No description provided for @reportStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get reportStatusRejected;
+
+  /// No description provided for @reportRelatedBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'About a business'**
+  String get reportRelatedBusiness;
+
+  /// No description provided for @reportRelatedTicket.
+  ///
+  /// In en, this message translates to:
+  /// **'About a ticket'**
+  String get reportRelatedTicket;
+
+  /// No description provided for @reportNoMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no replies yet.'**
+  String get reportNoMessages;
+
+  /// No description provided for @reportYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get reportYou;
+
+  /// No description provided for @reportSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get reportSupport;
+
+  /// No description provided for @reportReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reportReply;
+
+  /// No description provided for @reportReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message'**
+  String get reportReplyHint;
+
+  /// No description provided for @reportReplyRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a message before sending.'**
+  String get reportReplyRequired;
+
+  /// No description provided for @sendReportReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reply'**
+  String get sendReportReply;
+
+  /// No description provided for @reportRepliesClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies are closed for this report.'**
+  String get reportRepliesClosed;
+
+  /// No description provided for @notificationReportCreatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New report received'**
+  String get notificationReportCreatedTitle;
+
+  /// No description provided for @notificationReportCreatedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Report {subject} was submitted.'**
+  String notificationReportCreatedBody(String subject);
+
+  /// No description provided for @notificationReportMessageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New report reply'**
+  String get notificationReportMessageTitle;
+
+  /// No description provided for @notificationReportMessageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There is a new reply on {subject}.'**
+  String notificationReportMessageBody(String subject);
+
+  /// No description provided for @notificationReportStatusTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Report status updated'**
+  String get notificationReportStatusTitle;
+
+  /// No description provided for @notificationReportStatusBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The status of {subject} has changed.'**
+  String notificationReportStatusBody(String subject);
+
+  /// No description provided for @adminOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get adminOverview;
+
+  /// No description provided for @adminUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get adminUsers;
+
+  /// No description provided for @adminBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get adminBusinesses;
+
+  /// No description provided for @adminReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get adminReports;
+
+  /// No description provided for @adminMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get adminMore;
+
+  /// No description provided for @adminNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get adminNotifications;
+
+  /// No description provided for @adminActiveQueues.
+  ///
+  /// In en, this message translates to:
+  /// **'Active queues'**
+  String get adminActiveQueues;
+
+  /// No description provided for @adminOpenReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Open reports'**
+  String get adminOpenReports;
+
+  /// No description provided for @adminTicketsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Tickets today'**
+  String get adminTicketsToday;
+
+  /// No description provided for @adminLatestAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest audit activity'**
+  String get adminLatestAudit;
+
+  /// No description provided for @adminNoAudit.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit activity yet.'**
+  String get adminNoAudit;
+
+  /// No description provided for @adminSearchUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search users'**
+  String get adminSearchUsers;
+
+  /// No description provided for @adminSearchBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Search businesses'**
+  String get adminSearchBusinesses;
+
+  /// No description provided for @adminSuspend.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get adminSuspend;
+
+  /// No description provided for @adminReactivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get adminReactivate;
+
+  /// No description provided for @adminReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get adminReason;
+
+  /// No description provided for @adminVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get adminVerified;
+
+  /// No description provided for @adminUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get adminUnverified;
+
+  /// No description provided for @adminVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get adminVerify;
+
+  /// No description provided for @adminUnverify.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove verification'**
+  String get adminUnverify;
+
+  /// No description provided for @adminVerificationChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Business verification changed'**
+  String get adminVerificationChanged;
+
+  /// No description provided for @adminAuditLog.
+  ///
+  /// In en, this message translates to:
+  /// **'Audit log'**
+  String get adminAuditLog;
+
+  /// No description provided for @adminAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'Announcements'**
+  String get adminAnnouncements;
+
+  /// No description provided for @businessNameUrField.
+  ///
+  /// In en, this message translates to:
+  /// **'Name (Urdu)'**
+  String get businessNameUrField;
+
+  /// No description provided for @businessDescriptionUrField.
+  ///
+  /// In en, this message translates to:
+  /// **'Description (Urdu)'**
+  String get businessDescriptionUrField;
+
+  /// No description provided for @serviceNameUrField.
+  ///
+  /// In en, this message translates to:
+  /// **'Service name (Urdu)'**
+  String get serviceNameUrField;
+
+  /// No description provided for @fallbackErrorMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get fallbackErrorMessage;
+
+  /// No description provided for @galleryRaised.
+  ///
+  /// In en, this message translates to:
+  /// **'Raised'**
+  String get galleryRaised;
+
+  /// No description provided for @galleryInset.
+  ///
+  /// In en, this message translates to:
+  /// **'Inset'**
+  String get galleryInset;
+
+  /// No description provided for @galleryFlat.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat'**
+  String get galleryFlat;
+
+  /// No description provided for @simplePosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get simplePosition;
+
+  /// No description provided for @simpleEstimatedWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated wait {value}'**
+  String simpleEstimatedWait(Object value);
+
+  /// No description provided for @accessibilityOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make QueueLess easier to use'**
+  String get accessibilityOfferTitle;
+
+  /// No description provided for @accessibilityOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on Simple mode or adjust text, contrast, controls, motion, and voice at any time.'**
+  String get accessibilityOfferBody;
+
+  /// No description provided for @openAccessibilitySettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open accessibility settings'**
+  String get openAccessibilitySettings;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
 }
 
 class _AppLocalizationsDelegate

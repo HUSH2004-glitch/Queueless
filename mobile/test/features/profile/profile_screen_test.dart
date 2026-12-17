@@ -168,4 +168,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(profileRepo.preferences.minimalMode, isTrue);
   });
+
+  testWidgets('reminder switch and time chips persist through profile preferences', (tester) async {
+    final profileRepo = _FakeProfileRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(FakeCustomerAuthRepository()),
+          profileRepositoryProvider.overrideWithValue(profileRepo),
+        ],
+        child: MaterialApp(
+          theme: buildAppTheme(),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: const ProfileScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.byKey(const Key('remindersEnabledSwitch')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.descendant(of: find.byKey(const Key('remindersEnabledSwitch')), matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    expect(profileRepo.preferences.remindersEnabled, isFalse);
+    await tester.scrollUntilVisible(find.byKey(const Key('reminder-minutes-15')), 300, scrollable: find.byType(Scrollable).first);
+    expect(find.byKey(const Key('reminder-minutes-15')), findsOneWidget);
+  });
 }

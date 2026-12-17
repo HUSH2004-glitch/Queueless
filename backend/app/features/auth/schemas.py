@@ -7,8 +7,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.features.auth.models import UserRole
 
 
-def _require_letters_and_numbers(value: str) -> str:
-    """Enforce password complexity shared by registration and password change."""
+def validate_password_strength(value: str) -> str:
+    """Enforce password length and complexity for account credentials."""
+    if not 8 <= len(value) <= 128:
+        raise ValueError("Password must be between 8 and 128 characters")
     if not any(char.isalpha() for char in value) or not any(
         char.isdigit() for char in value
     ):
@@ -39,7 +41,7 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def require_letters_and_numbers(cls, value: str) -> str:
-        return _require_letters_and_numbers(value)
+        return validate_password_strength(value)
 
     @field_validator("full_name")
     @classmethod
@@ -159,4 +161,4 @@ class ChangePasswordRequest(BaseModel):
     @field_validator("new_password")
     @classmethod
     def validate_new_password(cls, value: str) -> str:
-        return _require_letters_and_numbers(value)
+        return validate_password_strength(value)

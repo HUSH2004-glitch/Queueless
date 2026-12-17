@@ -667,7 +667,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryNavSection => 'Bottom navigation';
 
   @override
-  String get oneHourAlertArmed => '1-HR ALERT ARMED';
+  String get oneHourAlertArmed => 'REMINDER ARMED';
+
+  @override
+  String get remindersTitle => 'Reminders';
+
+  @override
+  String get remindersExplanation =>
+      'We estimate your turn; the time can change.';
+
+  @override
+  String get remindersEnabledLabel => 'Remind me before my turn';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String reminderArmed(String minutes) {
+    return 'Reminder armed: $minutes before';
+  }
+
+  @override
+  String get notificationReminderTitle => 'Turn reminder';
+
+  @override
+  String notificationReminderBody(int reminder_minutes) {
+    return 'Your turn is estimated in $reminder_minutes minutes.';
+  }
+
+  @override
+  String get notificationNearTurnTitle => 'Your turn is near';
+
+  @override
+  String get notificationNearTurnBody =>
+      'Your turn is near. Please stay ready.';
 
   @override
   String peopleAheadCaps(int count) {
@@ -806,4 +841,247 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undoAction => 'Undo';
+
+  @override
+  String get helpAndReports => 'Help and reports';
+
+  @override
+  String get myReports => 'My reports';
+
+  @override
+  String get newReport => 'New report';
+
+  @override
+  String get noReports => 'You have not sent any reports yet.';
+
+  @override
+  String get reportProblem => 'Report a problem';
+
+  @override
+  String get reportCategory => 'What is this about?';
+
+  @override
+  String get reportCategoryComplaint => 'Complaint';
+
+  @override
+  String get reportCategoryQuery => 'Question';
+
+  @override
+  String get reportCategoryBug => 'Bug';
+
+  @override
+  String get reportCategorySuggestion => 'Suggestion';
+
+  @override
+  String get reportCategoryRequired => 'Choose a report category.';
+
+  @override
+  String get reportSubject => 'Subject';
+
+  @override
+  String get reportDescription => 'Description';
+
+  @override
+  String get reportSubjectRequired => 'Enter a subject.';
+
+  @override
+  String get reportSubjectTooLong => 'Use 120 characters or fewer.';
+
+  @override
+  String get reportDescriptionRequired => 'Describe the issue.';
+
+  @override
+  String get reportDescriptionTooLong => 'Use 2,000 characters or fewer.';
+
+  @override
+  String reportDescriptionCounter(int count) {
+    return '$count/2000';
+  }
+
+  @override
+  String get submitReport => 'Submit report';
+
+  @override
+  String get reportSubmitted => 'Your report was submitted.';
+
+  @override
+  String get reportRateLimit =>
+      'You have reached the limit of five reports per hour.';
+
+  @override
+  String get reportStatusOpen => 'Open';
+
+  @override
+  String get reportStatusInReview => 'In review';
+
+  @override
+  String get reportStatusResolved => 'Resolved';
+
+  @override
+  String get reportStatusRejected => 'Rejected';
+
+  @override
+  String get reportRelatedBusiness => 'About a business';
+
+  @override
+  String get reportRelatedTicket => 'About a ticket';
+
+  @override
+  String get reportNoMessages => 'There are no replies yet.';
+
+  @override
+  String get reportYou => 'You';
+
+  @override
+  String get reportSupport => 'Support';
+
+  @override
+  String get reportReply => 'Reply';
+
+  @override
+  String get reportReplyHint => 'Write a message';
+
+  @override
+  String get reportReplyRequired => 'Enter a message before sending.';
+
+  @override
+  String get sendReportReply => 'Send reply';
+
+  @override
+  String get reportRepliesClosed => 'Replies are closed for this report.';
+
+  @override
+  String get notificationReportCreatedTitle => 'New report received';
+
+  @override
+  String notificationReportCreatedBody(String subject) {
+    return 'Report $subject was submitted.';
+  }
+
+  @override
+  String get notificationReportMessageTitle => 'New report reply';
+
+  @override
+  String notificationReportMessageBody(String subject) {
+    return 'There is a new reply on $subject.';
+  }
+
+  @override
+  String get notificationReportStatusTitle => 'Report status updated';
+
+  @override
+  String notificationReportStatusBody(String subject) {
+    return 'The status of $subject has changed.';
+  }
+
+  @override
+  String get adminOverview => 'Overview';
+
+  @override
+  String get adminUsers => 'Users';
+
+  @override
+  String get adminBusinesses => 'Businesses';
+
+  @override
+  String get adminReports => 'Reports';
+
+  @override
+  String get adminMore => 'More';
+
+  @override
+  String get adminNotifications => 'Notifications';
+
+  @override
+  String get adminActiveQueues => 'Active queues';
+
+  @override
+  String get adminOpenReports => 'Open reports';
+
+  @override
+  String get adminTicketsToday => 'Tickets today';
+
+  @override
+  String get adminLatestAudit => 'Latest audit activity';
+
+  @override
+  String get adminNoAudit => 'No audit activity yet.';
+
+  @override
+  String get adminSearchUsers => 'Search users';
+
+  @override
+  String get adminSearchBusinesses => 'Search businesses';
+
+  @override
+  String get adminSuspend => 'Suspend';
+
+  @override
+  String get adminReactivate => 'Reactivate';
+
+  @override
+  String get adminReason => 'Reason';
+
+  @override
+  String get adminVerified => 'Verified';
+
+  @override
+  String get adminUnverified => 'Not verified';
+
+  @override
+  String get adminVerify => 'Verify';
+
+  @override
+  String get adminUnverify => 'Remove verification';
+
+  @override
+  String get adminVerificationChanged => 'Business verification changed';
+
+  @override
+  String get adminAuditLog => 'Audit log';
+
+  @override
+  String get adminAnnouncements => 'Announcements';
+
+  @override
+  String get businessNameUrField => 'Name (Urdu)';
+
+  @override
+  String get businessDescriptionUrField => 'Description (Urdu)';
+
+  @override
+  String get serviceNameUrField => 'Service name (Urdu)';
+
+  @override
+  String get fallbackErrorMessage => 'Something went wrong. Please try again.';
+
+  @override
+  String get galleryRaised => 'Raised';
+
+  @override
+  String get galleryInset => 'Inset';
+
+  @override
+  String get galleryFlat => 'Flat';
+
+  @override
+  String get simplePosition => 'Position';
+
+  @override
+  String simpleEstimatedWait(Object value) {
+    return 'Estimated wait $value';
+  }
+
+  @override
+  String get accessibilityOfferTitle => 'Make QueueLess easier to use';
+
+  @override
+  String get accessibilityOfferBody =>
+      'Turn on Simple mode or adjust text, contrast, controls, motion, and voice at any time.';
+
+  @override
+  String get openAccessibilitySettings => 'Open accessibility settings';
+
+  @override
+  String get notNow => 'Not now';
 }

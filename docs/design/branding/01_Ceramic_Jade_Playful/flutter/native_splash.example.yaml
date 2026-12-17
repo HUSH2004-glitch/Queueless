@@ -1,0 +1,15 @@
+# Optional template; verify compatibility against YOUR installed flutter_native_splash version.
+# These assets need to be copied before use. Do not run generators without a Git checkpoint.
+flutter_native_splash:
+  color: "#E9E8E1"
+  color_dark: "#22282B"
+  image: assets/queueless/splash/splash_lockup_light.png
+  image_dark: assets/queueless/splash/splash_lockup_dark.png
+  android_12:
+    image: assets/queueless/splash/android12_icon_light.png
+    image_dark: assets/queueless/splash/android12_icon_dark.png
+    color: "#E9E8E1"
+    color_dark: "#22282B"
+  android: true
+  ios: true
+  web: true

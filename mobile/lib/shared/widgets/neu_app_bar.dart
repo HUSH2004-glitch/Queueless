@@ -7,6 +7,7 @@ import 'package:mobile/core/theme/theme_controller.dart';
 import 'package:mobile/core/theme/tokens.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
 import 'package:mobile/shared/widgets/language_chip.dart';
+import 'package:mobile/shared/widgets/brand_logo.dart';
 import 'package:mobile/shared/widgets/neu_icon_button.dart';
 import 'package:mobile/shared/widgets/theme_switch.dart';
 
@@ -70,14 +71,9 @@ class NeuAppBar extends ConsumerWidget implements PreferredSizeWidget {
                 const SizedBox(width: NeuSpacing.s4),
               ],
               Expanded(
-                child: Text(
-                  strings.appTitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -0.3,
-                  ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: const BrandLogo(),
                 ),
               ),
               if (onAccessibilityPressed != null)

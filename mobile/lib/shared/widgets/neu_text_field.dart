@@ -21,6 +21,9 @@ class NeuTextField extends StatelessWidget {
     this.prefixIcon,
     this.suffixIcon,
     this.onFieldSubmitted,
+    this.onChanged,
+    this.minLines,
+    this.maxLines = 1,
     this.fieldKey,
     super.key,
   });
@@ -39,6 +42,9 @@ class NeuTextField extends StatelessWidget {
   final IconData? prefixIcon;
   final Widget? suffixIcon;
   final ValueChanged<String>? onFieldSubmitted;
+  final ValueChanged<String>? onChanged;
+  final int? minLines;
+  final int? maxLines;
   final Key? fieldKey;
 
   @override
@@ -74,6 +80,9 @@ class NeuTextField extends StatelessWidget {
             readOnly: readOnly,
             enabled: enabled,
             onFieldSubmitted: onFieldSubmitted,
+            onChanged: onChanged,
+            minLines: minLines,
+            maxLines: maxLines,
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(
               color: enabled && !readOnly ? tokens.text : tokens.muted,
             ),

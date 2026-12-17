@@ -8,6 +8,8 @@ from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.features.notifications.models import Notification
+from app.features.notifications.schemas import NotificationRead
+from app.features.realtime.publisher import publish_user_notification
 
 
 class NotificationType(str, Enum):
@@ -17,6 +19,11 @@ class NotificationType(str, Enum):
     YOUR_TURN = "your_turn"
     TICKET_CANCELLED = "ticket_cancelled"
     TICKET_EXPIRED = "ticket_expired"
+    REPORT_CREATED = "report_created"
+    REPORT_MESSAGE = "report_message"
+    REPORT_STATUS_UPDATED = "report_status_updated"
+    REMINDER = "reminder"
+    NEAR_TURN = "near_turn"
 
 
 _COPY_KEYS: dict[NotificationType, tuple[str, str]] = {
@@ -44,6 +51,26 @@ _COPY_KEYS: dict[NotificationType, tuple[str, str]] = {
         "notificationTicketExpiredTitle",
         "notificationTicketExpiredBody",
     ),
+    NotificationType.REPORT_CREATED: (
+        "notificationReportCreatedTitle",
+        "notificationReportCreatedBody",
+    ),
+    NotificationType.REPORT_MESSAGE: (
+        "notificationReportMessageTitle",
+        "notificationReportMessageBody",
+    ),
+    NotificationType.REPORT_STATUS_UPDATED: (
+        "notificationReportStatusTitle",
+        "notificationReportStatusBody",
+    ),
+    NotificationType.REMINDER: (
+        "notificationReminderTitle",
+        "notificationReminderBody",
+    ),
+    NotificationType.NEAR_TURN: (
+        "notificationNearTurnTitle",
+        "notificationNearTurnBody",
+    ),
 }
 
 
@@ -65,6 +92,27 @@ def create_notification(
     db.add(notification)
     db.flush()
     return notification
+
+
+def commit_and_publish_notifications(
+    db: Session,
+    notifications: list[Notification],
+) -> None:
+    """Commit staged work, then publish each persisted notification to its user."""
+    messages: list[tuple[UUID, dict[str, object]]] = []
+    for notification in notifications:
+        db.refresh(notification)
+        messages.append(
+            (
+                notification.user_id,
+                NotificationRead.model_validate(notification).model_dump(
+                    mode="json"
+                ),
+            )
+        )
+    db.commit()
+    for user_id, message in messages:
+        publish_user_notification(user_id, message)
 
 
 def list_notifications(

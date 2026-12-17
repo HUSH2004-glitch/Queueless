@@ -664,7 +664,41 @@ class AppLocalizationsUr extends AppLocalizations {
   String get galleryNavSection => 'نیچے نیویگیشن';
 
   @override
-  String get oneHourAlertArmed => '1 گھنٹے کا الرٹ فعال';
+  String get oneHourAlertArmed => 'یاد دہانی فعال ہے';
+
+  @override
+  String get remindersTitle => 'یاد دہانیاں';
+
+  @override
+  String get remindersExplanation =>
+      'ہم آپ کی باری کا اندازہ لگاتے ہیں؛ وقت بدل سکتا ہے۔';
+
+  @override
+  String get remindersEnabledLabel => 'میری باری سے پہلے یاد دلائیں';
+
+  @override
+  String reminderMinutes(int minutes) {
+    return '$minutes منٹ';
+  }
+
+  @override
+  String reminderArmed(String minutes) {
+    return 'یاد دہانی فعال: $minutes پہلے';
+  }
+
+  @override
+  String get notificationReminderTitle => 'باری کی یاد دہانی';
+
+  @override
+  String notificationReminderBody(int reminder_minutes) {
+    return 'آپ کی باری کا اندازہ $reminder_minutes منٹ میں ہے۔';
+  }
+
+  @override
+  String get notificationNearTurnTitle => 'آپ کی باری قریب ہے';
+
+  @override
+  String get notificationNearTurnBody => 'آپ کی باری قریب ہے۔ تیار رہیں۔';
 
   @override
   String peopleAheadCaps(int count) {
@@ -802,4 +836,247 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get undoAction => 'واپس کریں';
+
+  @override
+  String get helpAndReports => 'مدد اور رپورٹس';
+
+  @override
+  String get myReports => 'میری رپورٹس';
+
+  @override
+  String get newReport => 'نئی رپورٹ';
+
+  @override
+  String get noReports => 'آپ نے ابھی کوئی رپورٹ نہیں بھیجی۔';
+
+  @override
+  String get reportProblem => 'مسئلے کی اطلاع دیں';
+
+  @override
+  String get reportCategory => 'یہ کس بارے میں ہے؟';
+
+  @override
+  String get reportCategoryComplaint => 'شکایت';
+
+  @override
+  String get reportCategoryQuery => 'سوال';
+
+  @override
+  String get reportCategoryBug => 'خرابی';
+
+  @override
+  String get reportCategorySuggestion => 'تجویز';
+
+  @override
+  String get reportCategoryRequired => 'رپورٹ کی قسم منتخب کریں۔';
+
+  @override
+  String get reportSubject => 'عنوان';
+
+  @override
+  String get reportDescription => 'تفصیل';
+
+  @override
+  String get reportSubjectRequired => 'عنوان درج کریں۔';
+
+  @override
+  String get reportSubjectTooLong => '120 حروف یا اس سے کم استعمال کریں۔';
+
+  @override
+  String get reportDescriptionRequired => 'مسئلے کی وضاحت کریں۔';
+
+  @override
+  String get reportDescriptionTooLong => '2,000 حروف یا اس سے کم استعمال کریں۔';
+
+  @override
+  String reportDescriptionCounter(int count) {
+    return '$count/2000';
+  }
+
+  @override
+  String get submitReport => 'رپورٹ بھیجیں';
+
+  @override
+  String get reportSubmitted => 'آپ کی رپورٹ بھیج دی گئی۔';
+
+  @override
+  String get reportRateLimit =>
+      'آپ فی گھنٹہ پانچ رپورٹس بھیجنے کی حد تک پہنچ گئے ہیں۔';
+
+  @override
+  String get reportStatusOpen => 'کھلی';
+
+  @override
+  String get reportStatusInReview => 'جائزے میں';
+
+  @override
+  String get reportStatusResolved => 'حل شدہ';
+
+  @override
+  String get reportStatusRejected => 'مسترد';
+
+  @override
+  String get reportRelatedBusiness => 'کاروبار کے بارے میں';
+
+  @override
+  String get reportRelatedTicket => 'ٹکٹ کے بارے میں';
+
+  @override
+  String get reportNoMessages => 'ابھی کوئی جواب نہیں آیا۔';
+
+  @override
+  String get reportYou => 'آپ';
+
+  @override
+  String get reportSupport => 'معاونت';
+
+  @override
+  String get reportReply => 'جواب';
+
+  @override
+  String get reportReplyHint => 'پیغام لکھیں';
+
+  @override
+  String get reportReplyRequired => 'بھیجنے سے پہلے پیغام درج کریں۔';
+
+  @override
+  String get sendReportReply => 'جواب بھیجیں';
+
+  @override
+  String get reportRepliesClosed => 'اس رپورٹ پر جوابات بند ہیں۔';
+
+  @override
+  String get notificationReportCreatedTitle => 'نئی رپورٹ موصول ہوئی';
+
+  @override
+  String notificationReportCreatedBody(String subject) {
+    return 'رپورٹ $subject بھیجی گئی۔';
+  }
+
+  @override
+  String get notificationReportMessageTitle => 'رپورٹ کا نیا جواب';
+
+  @override
+  String notificationReportMessageBody(String subject) {
+    return '$subject پر نیا جواب آیا ہے۔';
+  }
+
+  @override
+  String get notificationReportStatusTitle => 'رپورٹ کی حالت تبدیل ہوئی';
+
+  @override
+  String notificationReportStatusBody(String subject) {
+    return '$subject کی حالت تبدیل ہو گئی ہے۔';
+  }
+
+  @override
+  String get adminOverview => 'جائزہ';
+
+  @override
+  String get adminUsers => 'صارفین';
+
+  @override
+  String get adminBusinesses => 'کاروبار';
+
+  @override
+  String get adminReports => 'رپورٹس';
+
+  @override
+  String get adminMore => 'مزید';
+
+  @override
+  String get adminNotifications => 'اطلاعات';
+
+  @override
+  String get adminActiveQueues => 'فعال قطاریں';
+
+  @override
+  String get adminOpenReports => 'کھلی رپورٹس';
+
+  @override
+  String get adminTicketsToday => 'آج کے ٹکٹ';
+
+  @override
+  String get adminLatestAudit => 'حالیہ آڈٹ سرگرمی';
+
+  @override
+  String get adminNoAudit => 'ابھی کوئی آڈٹ سرگرمی نہیں۔';
+
+  @override
+  String get adminSearchUsers => 'صارفین تلاش کریں';
+
+  @override
+  String get adminSearchBusinesses => 'کاروبار تلاش کریں';
+
+  @override
+  String get adminSuspend => 'معطل کریں';
+
+  @override
+  String get adminReactivate => 'دوبارہ فعال کریں';
+
+  @override
+  String get adminReason => 'وجہ';
+
+  @override
+  String get adminVerified => 'تصدیق شدہ';
+
+  @override
+  String get adminUnverified => 'غیر مصدقہ';
+
+  @override
+  String get adminVerify => 'تصدیق کریں';
+
+  @override
+  String get adminUnverify => 'تصدیق ختم کریں';
+
+  @override
+  String get adminVerificationChanged => 'کاروبار کی تصدیق تبدیل ہو گئی';
+
+  @override
+  String get adminAuditLog => 'آڈٹ لاگ';
+
+  @override
+  String get adminAnnouncements => 'اعلانات';
+
+  @override
+  String get businessNameUrField => 'نام (اردو)';
+
+  @override
+  String get businessDescriptionUrField => 'تفصیل (اردو)';
+
+  @override
+  String get serviceNameUrField => 'سروس کا نام (اردو)';
+
+  @override
+  String get fallbackErrorMessage => 'کچھ غلطی ہو گئی۔ دوبارہ کوشش کریں۔';
+
+  @override
+  String get galleryRaised => 'ابھرا ہوا';
+
+  @override
+  String get galleryInset => 'اندر دھسا ہوا';
+
+  @override
+  String get galleryFlat => 'ہموار';
+
+  @override
+  String get simplePosition => 'قطار میں جگہ';
+
+  @override
+  String simpleEstimatedWait(Object value) {
+    return 'متوقع انتظار $value';
+  }
+
+  @override
+  String get accessibilityOfferTitle => 'QueueLess کو آسان بنائیں';
+
+  @override
+  String get accessibilityOfferBody =>
+      'سادہ موڈ یا متن، تضاد، کنٹرول، حرکت اور آواز کی ترتیبات کسی بھی وقت تبدیل کریں۔';
+
+  @override
+  String get openAccessibilitySettings => 'رسائی کی ترتیبات کھولیں';
+
+  @override
+  String get notNow => 'ابھی نہیں';
 }

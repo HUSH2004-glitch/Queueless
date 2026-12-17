@@ -4,6 +4,16 @@ The source-of-truth reference is `docs/design/queueless_design_1.jpeg`. Tokens,
 geometry, and component anatomy follow the attached Functionalist Neumorphism
 concept, with contrast adjusted to preserve WCAG AA readability.
 
+## Phase 1 identity: Ceramic & Jade
+
+Phase 1 selects **01_Ceramic_Jade** with **01_Ceramic_Jade_Playful**. The
+reference board and auth screens are under `docs/design/branding/01_Ceramic_Jade_Playful/`
+and `docs/design/QueueLess_UI_Kit/QueueLess_UI_Kit/`. The runtime uses only the
+selected PNG logo variants in `mobile/assets/queueless/logos/`; the source kit
+remains read-only. The canonical Ceramic & Jade token reconciliation is now in
+`mobile/lib/core/theme/tokens.dart`, while the existing shared widget names and
+preference controllers remain unchanged.
+
 ## 1. Design Philosophy
 Functionalist Neumorphism pairs physical, tactile hardware metaphors (extruded plates, recessed wells, 4-screw ticket cards, 60-tick rotary dials, and amber-on-dark LED displays) with strict accessibility guarantees:
 - **Zero decorative ambiguity:** Raised surfaces indicate affordance/containers; inset wells indicate active selection, inputs, and readouts.
@@ -38,6 +48,15 @@ Light-mode semantic accents (`accent`, `success`, `warning`, `danger`, `cta`) ar
 | `ledBg` | `#1A120A` | `#1A120A` | `#000000` | Recessed LED display background |
 | `ledAmber` | `#FBBF24` | `#FBBF24` | `#FFD147` | Active LED digits & indicator |
 | `ledMuted` | `#F59E0B` | `#F59E0B` | `#FBBF24` | LED labels & secondary metadata |
+
+### Ceramic & Jade token reconciliation
+
+The runtime source of truth is `mobile/lib/core/theme/tokens.dart`: Light uses
+`#E9E8E1` canvas, `#ECEBE5` raised surfaces, `#E4E3DB` inset surfaces, and
+`#06695F` jade; Dark uses `#22282B`, `#282F32`, `#202628`, and `#72D5BD`;
+Simple uses white surfaces, `#555555` borders, `#101010` text, and `#075D53`
+accent. Simple mode uses `1.5px` borders, `56dp` targets, `1.3x` minimum text
+scale, and no shadows, gradients, glow, or looping motion.
 
 ### Geometry, Spacing & Targets
 - **4-pt Spacing Grid (`NeuSpacing`):** `4, 8, 12, 16, 20, 24, 32, 40, 48, 56`

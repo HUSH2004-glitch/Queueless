@@ -12,6 +12,8 @@ class UserPreferences {
     this.reduceMotion = false,
     this.voiceEnabled = false,
     this.voiceFrequency = 'off',
+    this.remindersEnabled = true,
+    this.reminderMinutes = const [60, 30],
     this.urduNumerals = false,
   });
 
@@ -25,6 +27,8 @@ class UserPreferences {
   final bool reduceMotion;
   final bool voiceEnabled;
   final String voiceFrequency;
+  final bool remindersEnabled;
+  final List<int> reminderMinutes;
 
   /// Local display option for rendering Urdu-Indic digits (`۰-۹`) when Urdu
   /// is active.
@@ -48,6 +52,8 @@ class UserPreferences {
       reduceMotion: (json['reduce_motion'] as bool?) ?? false,
       voiceEnabled: (json['voice_enabled'] as bool?) ?? false,
       voiceFrequency: (json['voice_frequency'] as String?) ?? 'off',
+      remindersEnabled: (json['reminders_enabled'] as bool?) ?? true,
+      reminderMinutes: ((json['reminder_minutes'] as List<dynamic>?) ?? const [60, 30]).cast<int>(),
       urduNumerals: urduNumerals,
     );
   }
@@ -61,6 +67,13 @@ class UserPreferences {
     'reduce_motion': reduceMotion,
     'voice_enabled': voiceEnabled,
     'voice_frequency': voiceFrequency,
+    'reminders_enabled': remindersEnabled,
+    'reminder_minutes': reminderMinutes,
+  };
+
+  Map<String, Object> toLocalJson() => {
+    ...toApiJson(),
+    'urdu_numerals': urduNumerals,
   };
 
   UserPreferences copyWith({
@@ -72,6 +85,8 @@ class UserPreferences {
     bool? reduceMotion,
     bool? voiceEnabled,
     String? voiceFrequency,
+    bool? remindersEnabled,
+    List<int>? reminderMinutes,
     bool? urduNumerals,
   }) {
     return UserPreferences(
@@ -83,6 +98,8 @@ class UserPreferences {
       reduceMotion: reduceMotion ?? this.reduceMotion,
       voiceEnabled: voiceEnabled ?? this.voiceEnabled,
       voiceFrequency: voiceFrequency ?? this.voiceFrequency,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+      reminderMinutes: reminderMinutes ?? this.reminderMinutes,
       urduNumerals: urduNumerals ?? this.urduNumerals,
     );
   }

@@ -3,7 +3,8 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import (Boolean, CheckConstraint, DateTime, Enum, Float,
-                        ForeignKey, Integer, String, Text, UniqueConstraint, func)
+                        ForeignKey, Integer, String, Text, UniqueConstraint, func,
+                        text)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -30,7 +31,9 @@ class Business(Base):
         ForeignKey("users.id", ondelete="RESTRICT"), index=True
     )
     name: Mapped[str] = mapped_column(String(160), index=True)
+    name_ur: Mapped[str | None] = mapped_column(String(160))
     description: Mapped[str | None] = mapped_column(Text)
+    description_ur: Mapped[str | None] = mapped_column(Text)
     category: Mapped[BusinessCategory] = mapped_column(
         Enum(BusinessCategory, native_enum=False, create_constraint=True, length=20), index=True
     )
@@ -40,6 +43,11 @@ class Business(Base):
     phone: Mapped[str | None] = mapped_column(String(32))
     opening_hours: Mapped[dict | None] = mapped_column(JSONB)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+    is_verified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
+    suspended_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    suspended_reason: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -61,6 +69,7 @@ class Service(Base):
         ForeignKey("businesses.id", ondelete="RESTRICT"), index=True
     )
     name: Mapped[str] = mapped_column(String(120))
+    name_ur: Mapped[str | None] = mapped_column(String(120))
     expected_duration_min: Mapped[int] = mapped_column(Integer)
     # Services are deactivated, not deleted, so old tickets keep their history.
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)

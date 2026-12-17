@@ -1,3 +1,4 @@
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import pytest
@@ -7,9 +8,10 @@ from sqlalchemy import select
 from app.core.database import get_db
 from app.core.security import create_access_token
 from app.features.auth.models import UserRole
+from app.features.businesses.models import Business
 from app.features.queues.models import Queue, QueueStatus
 from app.main import app
-from tests.helpers import make_user
+from tests.helpers import make_business, make_user
 
 
 @pytest.fixture
@@ -233,6 +235,7 @@ def test_owner_service_list_includes_deactivated_services(client, db):
             "id": service_id,
             "business_id": business_id,
             "name": "Consultation",
+                "name_ur": None,
             "expected_duration_min": 30,
             "is_active": False,
         }
@@ -272,3 +275,54 @@ def test_public_lists_hide_inactive_businesses_and_unknown_details_are_404(
     assert unknown_business.status_code == 404
     assert unknown_owned_business.status_code == 404
     assert unknown_service.status_code == 404
+
+
+def test_suspended_business_is_hidden_from_public_search(client, db):
+    owner, headers = authenticated_user(db)
+    created = create_business(client, headers)
+    business = db.get(Business, created.json()["id"])
+    business.suspended_at = datetime.now(timezone.utc)
+    business.suspended_reason = "Under review"
+    db.commit()
+
+    public_list = client.get("/api/v1/businesses")
+    owned_list = client.get("/api/v1/businesses/mine", headers=headers)
+
+    assert public_list.status_code == 200
+    assert created.json()["id"] not in {
+        item["id"] for item in public_list.json()
+    }
+    assert owned_list.status_code == 200
+    assert owned_list.json()[0]["owner_id"] == str(owner.id)
+
+
+def test_suspended_business_queue_cannot_be_opened(client, db):
+    _, headers = authenticated_user(db)
+    created = create_business(client, headers)
+    business = db.get(Business, created.json()["id"])
+    business.suspended_at = datetime.now(timezone.utc)
+    db.commit()
+
+    response = client.post(
+        f"/api/v1/queues/{created.json()['queue_id']}/open",
+        headers=headers,
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "BUSINESS_SUSPENDED"
+
+
+def test_customer_cannot_join_suspended_business_queue(client, db):
+    business, service, queue, _ = make_business(db)
+    queue.status = QueueStatus.OPEN
+    business.suspended_at = datetime.now(timezone.utc)
+    _, customer_headers = authenticated_user(db, UserRole.CUSTOMER)
+
+    response = client.post(
+        f"/api/v1/queues/{queue.id}/join",
+        headers=customer_headers,
+        json={"service_id": str(service.id)},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "BUSINESS_SUSPENDED"

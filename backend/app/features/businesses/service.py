@@ -115,7 +115,10 @@ def search_businesses(
     statement = (
         select(Business, Queue.id, Queue.status)
         .outerjoin(Queue, Queue.business_id == Business.id)
-        .where(Business.is_active.is_(True))
+        .where(
+            Business.is_active.is_(True),
+            Business.suspended_at.is_(None),
+        )
     )
     if filters.q:
         statement = statement.where(Business.name.ilike(f"%{filters.q}%"))

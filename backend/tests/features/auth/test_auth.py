@@ -115,6 +115,24 @@ def test_unknown_email_is_rejected(client):
     assert response.status_code == 401
 
 
+def test_suspended_account_login_returns_explicit_forbidden_code(client, db):
+    payload = registration_payload()
+    assert client.post("/api/v1/auth/register", json=payload).status_code == 201
+    user = db.query(User).filter_by(email=payload["email"].lower()).one()
+    user.suspended_at = datetime.now(timezone.utc)
+    user.suspended_reason = "Policy review"
+    db.commit()
+
+    response = client.post(
+        "/api/v1/auth/login",
+        json={"email": payload["email"], "password": payload["password"]},
+    )
+
+    assert response.status_code == 403
+    assert response.json()["code"] == "ACCOUNT_SUSPENDED"
+    assert user.is_active is True
+
+
 def test_login_returns_access_token_and_user(client):
     payload = registration_payload()
     assert client.post("/api/v1/auth/register", json=payload).status_code == 201

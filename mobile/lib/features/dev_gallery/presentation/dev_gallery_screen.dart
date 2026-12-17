@@ -221,27 +221,27 @@ class _DesignSystemGalleryPanelState extends State<DesignSystemGalleryPanel> {
                   const SizedBox(height: NeuSpacing.s16),
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: NeuSurface(
                           variant: NeuSurfaceVariant.raised,
                           padding: EdgeInsets.all(NeuSpacing.s16),
-                          child: Text('Raised'),
+                          child: Text(strings!.galleryRaised),
                         ),
                       ),
                       const SizedBox(width: NeuSpacing.s12),
-                      const Expanded(
+                      Expanded(
                         child: NeuSurface(
                           variant: NeuSurfaceVariant.inset,
                           padding: EdgeInsets.all(NeuSpacing.s16),
-                          child: Text('Inset'),
+                          child: Text(strings!.galleryInset),
                         ),
                       ),
                       const SizedBox(width: NeuSpacing.s12),
-                      const Expanded(
+                      Expanded(
                         child: NeuSurface(
                           variant: NeuSurfaceVariant.flat,
                           padding: EdgeInsets.all(NeuSpacing.s16),
-                          child: Text('Flat'),
+                          child: Text(strings!.galleryFlat),
                         ),
                       ),
                     ],

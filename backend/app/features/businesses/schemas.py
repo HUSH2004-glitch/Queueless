@@ -14,7 +14,9 @@ class BusinessCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=160)
+    name_ur: str | None = Field(default=None, max_length=160)
     description: str | None = None
+    description_ur: str | None = None
     category: BusinessCategory
     address: str | None = Field(default=None, max_length=255)
     latitude: float | None = Field(default=None, ge=-90, le=90)
@@ -43,7 +45,9 @@ class BusinessUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str | None = Field(default=None, min_length=1, max_length=160)
+    name_ur: str | None = Field(default=None, max_length=160)
     description: str | None = None
+    description_ur: str | None = None
     category: BusinessCategory | None = None
     address: str | None = Field(default=None, max_length=255)
     latitude: float | None = Field(default=None, ge=-90, le=90)
@@ -103,7 +107,9 @@ class BusinessRead(BaseModel):
     id: UUID
     owner_id: UUID
     name: str
+    name_ur: str | None
     description: str | None
+    description_ur: str | None
     category: BusinessCategory
     address: str | None
     latitude: float | None
@@ -122,6 +128,7 @@ class ServiceCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=120)
+    name_ur: str | None = Field(default=None, max_length=120)
     expected_duration_min: int = Field(gt=0)
 
     @field_validator("name")
@@ -139,6 +146,7 @@ class ServiceUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str | None = Field(default=None, min_length=1, max_length=120)
+    name_ur: str | None = Field(default=None, max_length=120)
     expected_duration_min: int | None = Field(default=None, gt=0)
     is_active: bool | None = None
 
@@ -170,5 +178,6 @@ class ServiceRead(BaseModel):
     id: UUID
     business_id: UUID
     name: str
+    name_ur: str | None
     expected_duration_min: int
     is_active: bool

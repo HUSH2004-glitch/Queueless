@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/l10n/language_provider.dart';
 import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
+import 'package:mobile/core/router/app_router.dart';
 import 'package:mobile/core/theme/neumorphism.dart';
 import 'package:mobile/core/theme/tokens.dart';
 import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
+import 'package:mobile/features/accessibility/application/accessibility_provider.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
 import 'package:mobile/features/auth/data/user_profile.dart';
 import 'package:mobile/features/profile/application/profile_preferences_provider.dart';
@@ -225,6 +228,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: NeuSpacing.s16),
+              NeuButton(
+                key: const Key('openHelpAndReportsButton'),
+                label: strings.helpAndReports,
+                icon: Icons.support_agent_rounded,
+                variant: NeuButtonVariant.secondary,
+                onPressed: () => context.push(reportsPath),
+              ),
+              const SizedBox(height: NeuSpacing.s16),
               // Editable full name + phone + read-only email + language
               NeuSurface(
                 padding: const EdgeInsets.all(NeuSpacing.s20),
@@ -363,6 +374,71 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: NeuSpacing.s16),
+              NeuSurface(
+                padding: const EdgeInsets.all(NeuSpacing.s20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.remindersTitle,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: NeuSpacing.s4),
+                    Text(strings.remindersExplanation),
+                    SwitchListTile.adaptive(
+                      key: const Key('remindersEnabledSwitch'),
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(strings.remindersEnabledLabel),
+                      value: prefs.remindersEnabled,
+                      onChanged: (value) => ref
+                          .read(profilePreferencesProvider.notifier)
+                          .updatePreferences(
+                            prefs.copyWith(remindersEnabled: value),
+                          ),
+                    ),
+                    Wrap(
+                      spacing: NeuSpacing.s8,
+                      runSpacing: NeuSpacing.s8,
+                      children: [
+                        for (final minutes in const [
+                          5,
+                          10,
+                          15,
+                          30,
+                          45,
+                          60,
+                          90,
+                          120,
+                        ])
+                          NeuChip(
+                            key: Key('reminder-minutes-$minutes'),
+                            label: strings.reminderMinutes(minutes),
+                            selected: prefs.reminderMinutes.contains(minutes),
+                            onSelected: prefs.remindersEnabled
+                                ? (_) {
+                                    final next = [...prefs.reminderMinutes];
+                                    next.contains(minutes)
+                                        ? next.remove(minutes)
+                                        : next.add(minutes);
+                                    if (next.isNotEmpty)
+                                      ref
+                                          .read(
+                                            profilePreferencesProvider.notifier,
+                                          )
+                                          .updatePreferences(
+                                            prefs.copyWith(
+                                              reminderMinutes: next,
+                                            ),
+                                          );
+                                  }
+                                : null,
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: NeuSpacing.s16),
               // Accessibility & Voice
               NeuSurface(
                 padding: const EdgeInsets.all(NeuSpacing.s20),
@@ -471,17 +547,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       contentPadding: EdgeInsets.zero,
                       title: Text(strings.voiceEnabledLabel),
                       value: prefs.voiceEnabled,
-                      onChanged: (value) => ref
-                          .read(profilePreferencesProvider.notifier)
-                          .updatePreferences(
-                            prefs.copyWith(
-                              voiceEnabled: value,
-                              voiceFrequency:
-                                  value && prefs.voiceFrequency == 'off'
-                                  ? 'once'
-                                  : prefs.voiceFrequency,
-                            ),
-                          ),
+                      onChanged: (value) {
+                        if (!value) {
+                          ref.read(turnAnnouncementServiceProvider).stop();
+                        }
+                        ref
+                            .read(profilePreferencesProvider.notifier)
+                            .updatePreferences(
+                              prefs.copyWith(
+                                voiceEnabled: value,
+                                voiceFrequency:
+                                    value && prefs.voiceFrequency == 'off'
+                                    ? 'once'
+                                    : prefs.voiceFrequency,
+                              ),
+                            );
+                      },
                     ),
                     const SizedBox(height: NeuSpacing.s8),
                     Text(
@@ -501,14 +582,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           NeuChip(
                             label: entry.$2,
                             selected: prefs.voiceFrequency == entry.$1,
-                            onSelected: (_) => ref
-                                .read(profilePreferencesProvider.notifier)
-                                .updatePreferences(
-                                  prefs.copyWith(
-                                    voiceFrequency: entry.$1,
-                                    voiceEnabled: entry.$1 != 'off',
-                                  ),
-                                ),
+                            onSelected: (_) {
+                              if (entry.$1 == 'off') {
+                                ref
+                                    .read(turnAnnouncementServiceProvider)
+                                    .stop();
+                              }
+                              ref
+                                  .read(profilePreferencesProvider.notifier)
+                                  .updatePreferences(
+                                    prefs.copyWith(
+                                      voiceFrequency: entry.$1,
+                                      voiceEnabled: entry.$1 != 'off',
+                                    ),
+                                  );
+                            },
                           ),
                       ],
                     ),

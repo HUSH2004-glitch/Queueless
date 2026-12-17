@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
+import 'package:mobile/core/l10n/localized_text.dart';
 import 'package:mobile/core/network/api_exception.dart';
 import 'package:mobile/features/business_profile/application/business_profile_provider.dart';
 import 'package:mobile/features/business_profile/data/owner_business.dart';
@@ -19,7 +20,9 @@ class BusinessProfileScreen extends ConsumerStatefulWidget {
 class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
+  late final TextEditingController _nameUrController;
   late final TextEditingController _descriptionController;
+  late final TextEditingController _descriptionUrController;
   late final TextEditingController _addressController;
   late final TextEditingController _phoneController;
   late String _category;
@@ -30,8 +33,12 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
     super.initState();
     final business = widget.business;
     _nameController = TextEditingController(text: business?.name ?? '');
+    _nameUrController = TextEditingController(text: business?.nameUr ?? '');
     _descriptionController = TextEditingController(
       text: business?.description ?? '',
+    );
+    _descriptionUrController = TextEditingController(
+      text: business?.descriptionUr ?? '',
     );
     _addressController = TextEditingController(text: business?.address ?? '');
     _phoneController = TextEditingController(text: business?.phone ?? '');
@@ -41,7 +48,9 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _nameUrController.dispose();
     _descriptionController.dispose();
+    _descriptionUrController.dispose();
     _addressController.dispose();
     _phoneController.dispose();
     super.dispose();
@@ -50,6 +59,7 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
+    final languageCode = Localizations.localeOf(context).languageCode;
     final business = widget.business;
     final services = business == null
         ? null
@@ -116,7 +126,13 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                               Card(
                                 child: ListTile(
                                   key: Key('managed-service-${service.id}'),
-                                  title: Text(service.name),
+                                  title: Text(
+                                    localizedText(
+                                      english: service.name,
+                                      urdu: service.nameUr,
+                                      languageCode: languageCode,
+                                    ),
+                                  ),
                                   subtitle: Text(
                                     strings.serviceDuration(
                                       service.expectedDurationMin,
@@ -168,6 +184,16 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                 : null,
           ),
           const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('business-name-ur'),
+            controller: _nameUrController,
+            textDirection: TextDirection.rtl,
+            decoration: InputDecoration(
+              labelText: strings.businessNameUrField,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             key: const Key('business-category'),
             initialValue: _category,
@@ -201,6 +227,18 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
             maxLines: 3,
             decoration: InputDecoration(
               labelText: strings.businessDescriptionField,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            key: const Key('business-description-ur'),
+            controller: _descriptionUrController,
+            textDirection: TextDirection.rtl,
+            minLines: 2,
+            maxLines: 3,
+            decoration: InputDecoration(
+              labelText: strings.businessDescriptionUrField,
               border: const OutlineInputBorder(),
             ),
           ),
@@ -258,8 +296,10 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
     setState(() => _savingBusiness = true);
     final data = <String, Object?>{
       'name': _nameController.text.trim(),
+      'name_ur': _nullable(_nameUrController.text),
       'category': _category,
       'description': _nullable(_descriptionController.text),
+      'description_ur': _nullable(_descriptionUrController.text),
       'address': _nullable(_addressController.text),
       'phone': _nullable(_phoneController.text),
     };
@@ -303,11 +343,13 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
       if (service == null) {
         await repository.createService(business.id, {
           'name': draft.name,
+          'name_ur': draft.nameUr,
           'expected_duration_min': draft.duration,
         });
       } else {
         await repository.updateService(service.id, {
           'name': draft.name,
+          'name_ur': draft.nameUr,
           'expected_duration_min': draft.duration,
         });
       }
@@ -390,9 +432,10 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
 }
 
 class _ServiceDraft {
-  const _ServiceDraft(this.name, this.duration);
+  const _ServiceDraft(this.name, this.nameUr, this.duration);
 
   final String name;
+  final String? nameUr;
   final int duration;
 }
 
@@ -408,12 +451,14 @@ class _ServiceEditorDialog extends StatefulWidget {
 class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
+  late final TextEditingController _nameUrController;
   late final TextEditingController _durationController;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: widget.service?.name ?? '');
+    _nameUrController = TextEditingController(text: widget.service?.nameUr ?? '');
     _durationController = TextEditingController(
       text: widget.service?.expectedDurationMin.toString() ?? '',
     );
@@ -422,6 +467,7 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
   @override
   void dispose() {
     _nameController.dispose();
+    _nameUrController.dispose();
     _durationController.dispose();
     super.dispose();
   }
@@ -445,6 +491,12 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
               validator: (value) => value == null || value.trim().isEmpty
                   ? strings.serviceNameRequired
                   : null,
+            ),
+            TextFormField(
+              key: const Key('service-name-ur'),
+              controller: _nameUrController,
+              textDirection: TextDirection.rtl,
+              decoration: InputDecoration(labelText: strings.serviceNameUrField),
             ),
             TextFormField(
               key: const Key('service-duration'),
@@ -474,8 +526,9 @@ class _ServiceEditorDialogState extends State<_ServiceEditorDialog> {
             if (!_formKey.currentState!.validate()) return;
             Navigator.pop(
               context,
-              _ServiceDraft(
+                _ServiceDraft(
                 _nameController.text.trim(),
+                _nameUrController.text.trim().isEmpty ? null : _nameUrController.text.trim(),
                 int.parse(_durationController.text),
               ),
             );

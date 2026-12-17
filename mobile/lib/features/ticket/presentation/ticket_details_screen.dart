@@ -3,15 +3,18 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile/core/l10n/generated/app_localizations.dart';
 import 'package:mobile/core/l10n/numerals.dart';
 import 'package:mobile/core/network/api_exception.dart';
+import 'package:mobile/core/router/app_router.dart';
 import 'package:mobile/core/theme/tokens.dart';
 import 'package:mobile/features/accessibility/presentation/accessibility_settings_screen.dart';
 import 'package:mobile/features/accessibility/application/accessibility_provider.dart';
 import 'package:mobile/features/accessibility/data/accessibility_preferences.dart';
 import 'package:mobile/features/auth/application/auth_provider.dart';
 import 'package:mobile/features/profile/application/profile_preferences_provider.dart';
+import 'package:mobile/features/profile/data/user_preferences.dart';
 import 'package:mobile/features/ticket/data/ticket.dart';
 import 'package:mobile/features/ticket/data/ticket_repository.dart';
 import 'package:mobile/features/ticket/presentation/ticket_labels.dart';
@@ -225,7 +228,9 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
                       const SizedBox(width: NeuSpacing.s12),
                       Expanded(
                         child: Text(
-                          strings.oneHourAlertArmed,
+                          strings.reminderArmed(
+                            (ref.watch(profilePreferencesProvider).asData?.value ?? UserPreferences.defaults).reminderMinutes.join(' and '),
+                          ),
                           style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
                                 color: tokens.text,
@@ -282,6 +287,15 @@ class _TicketDetailsScreenState extends ConsumerState<TicketDetailsScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: NeuSpacing.s16),
+                NeuButton(
+                  key: const Key('reportTicketProblemButton'),
+                  label: strings.reportProblem,
+                  variant: NeuButtonVariant.secondary,
+                  icon: Icons.flag_outlined,
+                  onPressed: () =>
+                      context.push(reportCreateLocation(ticketId: ticket.id)),
+                ),
               ],
             ),
           );

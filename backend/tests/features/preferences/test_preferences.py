@@ -98,6 +98,31 @@ def test_put_preferences_persists_and_isolates_users(client, db):
     assert forged.status_code == 422
 
 
+def test_reminder_preferences_validate_allowed_unique_values(client):
+    _, login = register_and_login(client)
+    headers = {"Authorization": f"Bearer {login['access_token']}"}
+    valid = client.put(
+        "/api/v1/users/me/preferences",
+        headers=headers,
+        json={"reminder_minutes": [15, 60], "reminders_enabled": False},
+    )
+    invalid = client.put(
+        "/api/v1/users/me/preferences",
+        headers=headers,
+        json={"reminder_minutes": [7, 60]},
+    )
+    duplicate = client.put(
+        "/api/v1/users/me/preferences",
+        headers=headers,
+        json={"reminder_minutes": [30, 30]},
+    )
+    assert valid.status_code == 200
+    assert valid.json()["reminder_minutes"] == [60, 15]
+    assert valid.json()["reminders_enabled"] is False
+    assert invalid.status_code == 422
+    assert duplicate.status_code == 422
+
+
 @pytest.mark.parametrize("bad_scale", [0.99, 0.5, 2.01, 3.0])
 def test_out_of_range_text_scale_returns_422(client, bad_scale):
     _, login = register_and_login(client)

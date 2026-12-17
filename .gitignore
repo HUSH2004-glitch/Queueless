@@ -33,3 +33,8 @@ Thumbs.db
 # Local Scratchpad
 progress.md
 vscode-prompts.md
+
+# Design prompt material (keep design assets and reference docs trackable)
+docs/design/prompts/
+docs/design/**/*Prompt.md
+docs/design/QueueLess_UI_Kit/

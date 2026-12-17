@@ -264,4 +264,7 @@ class _RecordingTurnAnnouncementService implements TurnAnnouncementService {
   Future<void> speak(String message, String language) async {
     messages.add((message, language));
   }
+
+  @override
+  Future<void> stop() async {}
 }

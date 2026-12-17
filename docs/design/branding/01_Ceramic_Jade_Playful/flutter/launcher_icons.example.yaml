@@ -1,0 +1,14 @@
+# Optional template; verify against your installed flutter_launcher_icons version.
+# Use either generated resources in platform/ OR generator output, not both blindly.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: assets/queueless/app_icons/source/launcher_solid.png
+  adaptive_icon_foreground: assets/queueless/app_icons/source/adaptive_foreground.png
+  adaptive_icon_background: "#06695F"
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: assets/queueless/app_icons/source/launcher_solid.png
+    background_color: "#E9E8E1"
+    theme_color: "#06695F"

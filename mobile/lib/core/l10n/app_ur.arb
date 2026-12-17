@@ -284,7 +284,19 @@
   "galleryInputsSection": "تلاش، چپس اور سوئچ",
   "galleryTicketSection": "ٹکٹ پلیٹ، ڈائل اور ایل ای ڈی",
   "galleryNavSection": "نیچے نیویگیشن",
-  "oneHourAlertArmed": "1 گھنٹے کا الرٹ فعال",
+  "oneHourAlertArmed": "یاد دہانی فعال ہے",
+  "remindersTitle": "یاد دہانیاں",
+  "remindersExplanation": "ہم آپ کی باری کا اندازہ لگاتے ہیں؛ وقت بدل سکتا ہے۔",
+  "remindersEnabledLabel": "میری باری سے پہلے یاد دلائیں",
+  "reminderMinutes": "{minutes} منٹ",
+  "reminderArmed": "یاد دہانی فعال: {minutes} پہلے",
+  "@reminderMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@reminderArmed": {"placeholders": {"minutes": {"type": "String"}}},
+  "notificationReminderTitle": "باری کی یاد دہانی",
+  "notificationReminderBody": "آپ کی باری کا اندازہ {reminder_minutes} منٹ میں ہے۔",
+  "notificationNearTurnTitle": "آپ کی باری قریب ہے",
+  "notificationNearTurnBody": "آپ کی باری قریب ہے۔ تیار رہیں۔",
+  "@notificationReminderBody": {"placeholders": {"reminder_minutes": {"type": "int"}}},
   "peopleAheadCaps": "آگے افراد: {count}",
   "@peopleAheadCaps": {
     "placeholders": {
@@ -357,5 +369,110 @@
   "backLabel": "واپس",
   "helpTitle": "مدد",
   "closeAction": "بند کریں",
-  "undoAction": "واپس کریں"
+  "undoAction": "واپس کریں",
+  "helpAndReports": "مدد اور رپورٹس",
+  "myReports": "میری رپورٹس",
+  "newReport": "نئی رپورٹ",
+  "noReports": "آپ نے ابھی کوئی رپورٹ نہیں بھیجی۔",
+  "reportProblem": "مسئلے کی اطلاع دیں",
+  "reportCategory": "یہ کس بارے میں ہے؟",
+  "reportCategoryComplaint": "شکایت",
+  "reportCategoryQuery": "سوال",
+  "reportCategoryBug": "خرابی",
+  "reportCategorySuggestion": "تجویز",
+  "reportCategoryRequired": "رپورٹ کی قسم منتخب کریں۔",
+  "reportSubject": "عنوان",
+  "reportDescription": "تفصیل",
+  "reportSubjectRequired": "عنوان درج کریں۔",
+  "reportSubjectTooLong": "120 حروف یا اس سے کم استعمال کریں۔",
+  "reportDescriptionRequired": "مسئلے کی وضاحت کریں۔",
+  "reportDescriptionTooLong": "2,000 حروف یا اس سے کم استعمال کریں۔",
+  "reportDescriptionCounter": "{count}/2000",
+  "@reportDescriptionCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submitReport": "رپورٹ بھیجیں",
+  "reportSubmitted": "آپ کی رپورٹ بھیج دی گئی۔",
+  "reportRateLimit": "آپ فی گھنٹہ پانچ رپورٹس بھیجنے کی حد تک پہنچ گئے ہیں۔",
+  "reportStatusOpen": "کھلی",
+  "reportStatusInReview": "جائزے میں",
+  "reportStatusResolved": "حل شدہ",
+  "reportStatusRejected": "مسترد",
+  "reportRelatedBusiness": "کاروبار کے بارے میں",
+  "reportRelatedTicket": "ٹکٹ کے بارے میں",
+  "reportNoMessages": "ابھی کوئی جواب نہیں آیا۔",
+  "reportYou": "آپ",
+  "reportSupport": "معاونت",
+  "reportReply": "جواب",
+  "reportReplyHint": "پیغام لکھیں",
+  "reportReplyRequired": "بھیجنے سے پہلے پیغام درج کریں۔",
+  "sendReportReply": "جواب بھیجیں",
+  "reportRepliesClosed": "اس رپورٹ پر جوابات بند ہیں۔",
+  "notificationReportCreatedTitle": "نئی رپورٹ موصول ہوئی",
+  "notificationReportCreatedBody": "رپورٹ {subject} بھیجی گئی۔",
+  "@notificationReportCreatedBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReportMessageTitle": "رپورٹ کا نیا جواب",
+  "notificationReportMessageBody": "{subject} پر نیا جواب آیا ہے۔",
+  "@notificationReportMessageBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReportStatusTitle": "رپورٹ کی حالت تبدیل ہوئی",
+  "notificationReportStatusBody": "{subject} کی حالت تبدیل ہو گئی ہے۔",
+  "@notificationReportStatusBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "adminOverview": "جائزہ",
+  "adminUsers": "صارفین",
+  "adminBusinesses": "کاروبار",
+  "adminReports": "رپورٹس",
+  "adminMore": "مزید",
+  "adminNotifications": "اطلاعات",
+  "adminActiveQueues": "فعال قطاریں",
+  "adminOpenReports": "کھلی رپورٹس",
+  "adminTicketsToday": "آج کے ٹکٹ",
+  "adminLatestAudit": "حالیہ آڈٹ سرگرمی",
+  "adminNoAudit": "ابھی کوئی آڈٹ سرگرمی نہیں۔",
+  "adminSearchUsers": "صارفین تلاش کریں",
+  "adminSearchBusinesses": "کاروبار تلاش کریں",
+  "adminSuspend": "معطل کریں",
+  "adminReactivate": "دوبارہ فعال کریں",
+  "adminReason": "وجہ",
+  "adminVerified": "تصدیق شدہ",
+  "adminUnverified": "غیر مصدقہ",
+  "adminVerify": "تصدیق کریں",
+  "adminUnverify": "تصدیق ختم کریں",
+  "adminVerificationChanged": "کاروبار کی تصدیق تبدیل ہو گئی",
+  "adminAuditLog": "آڈٹ لاگ",
+  "adminAnnouncements": "اعلانات",
+  "businessNameUrField": "نام (اردو)",
+  "businessDescriptionUrField": "تفصیل (اردو)",
+  "serviceNameUrField": "سروس کا نام (اردو)",
+  "fallbackErrorMessage": "کچھ غلطی ہو گئی۔ دوبارہ کوشش کریں۔",
+  "galleryRaised": "ابھرا ہوا",
+  "galleryInset": "اندر دھسا ہوا",
+  "galleryFlat": "ہموار",
+  "simplePosition": "قطار میں جگہ",
+  "simpleEstimatedWait": "متوقع انتظار {value}",
+  "accessibilityOfferTitle": "QueueLess کو آسان بنائیں",
+  "accessibilityOfferBody": "سادہ موڈ یا متن، تضاد، کنٹرول، حرکت اور آواز کی ترتیبات کسی بھی وقت تبدیل کریں۔",
+  "openAccessibilitySettings": "رسائی کی ترتیبات کھولیں",
+  "notNow": "ابھی نہیں"
 }

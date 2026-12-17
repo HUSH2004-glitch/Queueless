@@ -3,10 +3,11 @@ from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 ThemeOption = Literal["light", "dark", "system"]
 VoiceFrequencyOption = Literal["once", "every_change", "off"]
+ReminderMinutes = Literal[5, 10, 15, 30, 45, 60, 90, 120]
 
 
 class UserPreferencesRead(BaseModel):
@@ -23,6 +24,8 @@ class UserPreferencesRead(BaseModel):
     reduce_motion: bool
     voice_enabled: bool
     voice_frequency: VoiceFrequencyOption
+    reminder_minutes: list[int]
+    reminders_enabled: bool
     updated_at: datetime
 
 
@@ -39,3 +42,13 @@ class UserPreferencesUpdate(BaseModel):
     reduce_motion: bool = False
     voice_enabled: bool = False
     voice_frequency: VoiceFrequencyOption = "off"
+    reminder_minutes: list[ReminderMinutes] = Field(default_factory=lambda: [60, 30], min_length=1, max_length=8)
+    reminders_enabled: bool = True
+
+    @field_validator("reminder_minutes")
+    @classmethod
+    def validate_reminder_minutes(cls, values: list[int]) -> list[int]:
+        allowed = {5, 10, 15, 30, 45, 60, 90, 120}
+        if not values or len(set(values)) != len(values) or any(value not in allowed for value in values):
+            raise ValueError("Reminder minutes must be unique allowed values")
+        return sorted(values, reverse=True)

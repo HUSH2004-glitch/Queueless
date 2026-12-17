@@ -284,7 +284,19 @@
   "galleryInputsSection": "Search, chips & switches",
   "galleryTicketSection": "Ticket plate, dial & LED",
   "galleryNavSection": "Bottom navigation",
-  "oneHourAlertArmed": "1-HR ALERT ARMED",
+  "oneHourAlertArmed": "REMINDER ARMED",
+  "remindersTitle": "Reminders",
+  "remindersExplanation": "We estimate your turn; the time can change.",
+  "remindersEnabledLabel": "Remind me before my turn",
+  "reminderMinutes": "{minutes} min",
+  "reminderArmed": "Reminder armed: {minutes} before",
+  "@reminderMinutes": {"placeholders": {"minutes": {"type": "int"}}},
+  "@reminderArmed": {"placeholders": {"minutes": {"type": "String"}}},
+  "notificationReminderTitle": "Turn reminder",
+  "notificationReminderBody": "Your turn is estimated in {reminder_minutes} minutes.",
+  "notificationNearTurnTitle": "Your turn is near",
+  "notificationNearTurnBody": "Your turn is near. Please stay ready.",
+  "@notificationReminderBody": {"placeholders": {"reminder_minutes": {"type": "int"}}},
   "peopleAheadCaps": "PEOPLE AHEAD: {count}",
   "@peopleAheadCaps": {
     "placeholders": {
@@ -357,5 +369,110 @@
   "backLabel": "Back",
   "helpTitle": "Help",
   "closeAction": "Close",
-  "undoAction": "Undo"
+  "undoAction": "Undo",
+  "helpAndReports": "Help and reports",
+  "myReports": "My reports",
+  "newReport": "New report",
+  "noReports": "You have not sent any reports yet.",
+  "reportProblem": "Report a problem",
+  "reportCategory": "What is this about?",
+  "reportCategoryComplaint": "Complaint",
+  "reportCategoryQuery": "Question",
+  "reportCategoryBug": "Bug",
+  "reportCategorySuggestion": "Suggestion",
+  "reportCategoryRequired": "Choose a report category.",
+  "reportSubject": "Subject",
+  "reportDescription": "Description",
+  "reportSubjectRequired": "Enter a subject.",
+  "reportSubjectTooLong": "Use 120 characters or fewer.",
+  "reportDescriptionRequired": "Describe the issue.",
+  "reportDescriptionTooLong": "Use 2,000 characters or fewer.",
+  "reportDescriptionCounter": "{count}/2000",
+  "@reportDescriptionCounter": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "submitReport": "Submit report",
+  "reportSubmitted": "Your report was submitted.",
+  "reportRateLimit": "You have reached the limit of five reports per hour.",
+  "reportStatusOpen": "Open",
+  "reportStatusInReview": "In review",
+  "reportStatusResolved": "Resolved",
+  "reportStatusRejected": "Rejected",
+  "reportRelatedBusiness": "About a business",
+  "reportRelatedTicket": "About a ticket",
+  "reportNoMessages": "There are no replies yet.",
+  "reportYou": "You",
+  "reportSupport": "Support",
+  "reportReply": "Reply",
+  "reportReplyHint": "Write a message",
+  "reportReplyRequired": "Enter a message before sending.",
+  "sendReportReply": "Send reply",
+  "reportRepliesClosed": "Replies are closed for this report.",
+  "notificationReportCreatedTitle": "New report received",
+  "notificationReportCreatedBody": "Report {subject} was submitted.",
+  "@notificationReportCreatedBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReportMessageTitle": "New report reply",
+  "notificationReportMessageBody": "There is a new reply on {subject}.",
+  "@notificationReportMessageBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "notificationReportStatusTitle": "Report status updated",
+  "notificationReportStatusBody": "The status of {subject} has changed.",
+  "@notificationReportStatusBody": {
+    "placeholders": {
+      "subject": {
+        "type": "String"
+      }
+    }
+  },
+  "adminOverview": "Overview",
+  "adminUsers": "Users",
+  "adminBusinesses": "Businesses",
+  "adminReports": "Reports",
+  "adminMore": "More",
+  "adminNotifications": "Notifications",
+  "adminActiveQueues": "Active queues",
+  "adminOpenReports": "Open reports",
+  "adminTicketsToday": "Tickets today",
+  "adminLatestAudit": "Latest audit activity",
+  "adminNoAudit": "No audit activity yet.",
+  "adminSearchUsers": "Search users",
+  "adminSearchBusinesses": "Search businesses",
+  "adminSuspend": "Suspend",
+  "adminReactivate": "Reactivate",
+  "adminReason": "Reason",
+  "adminVerified": "Verified",
+  "adminUnverified": "Not verified",
+  "adminVerify": "Verify",
+  "adminUnverify": "Remove verification",
+  "adminVerificationChanged": "Business verification changed",
+  "adminAuditLog": "Audit log",
+  "adminAnnouncements": "Announcements",
+  "businessNameUrField": "Name (Urdu)",
+  "businessDescriptionUrField": "Description (Urdu)",
+  "serviceNameUrField": "Service name (Urdu)",
+  "fallbackErrorMessage": "Something went wrong. Please try again.",
+  "galleryRaised": "Raised",
+  "galleryInset": "Inset",
+  "galleryFlat": "Flat",
+  "simplePosition": "Position",
+  "simpleEstimatedWait": "Estimated wait {value}",
+  "accessibilityOfferTitle": "Make QueueLess easier to use",
+  "accessibilityOfferBody": "Turn on Simple mode or adjust text, contrast, controls, motion, and voice at any time.",
+  "openAccessibilitySettings": "Open accessibility settings",
+  "notNow": "Not now"
 }

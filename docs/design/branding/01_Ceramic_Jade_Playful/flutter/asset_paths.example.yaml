@@ -1,0 +1,31 @@
+# Example only: MERGE with your existing Flutter pubspec.yaml.
+# Copy the listed directories into mobile/assets/queueless/.
+flutter:
+  assets:
+    - assets/queueless/logos/on_light/
+    - assets/queueless/logos/on_dark/
+    - assets/queueless/logos/badges/
+    - assets/queueless/illustrations/light/
+    - assets/queueless/illustrations/dark/
+    - assets/queueless/avatars/light/
+    - assets/queueless/avatars/dark/
+    - assets/queueless/ui_icons/light/
+    - assets/queueless/ui_icons/dark/
+    - assets/queueless/ui_icons/simple/
+    - assets/queueless/ui_icons/status/light/
+    - assets/queueless/ui_icons/status/dark/
+    - assets/queueless/ui_icons/status/simple/
+    - assets/queueless/motion/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/queueless/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/queueless/fonts/Inter-Bold.ttf
+          weight: 700
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/queueless/fonts/NotoNaskhArabic-Regular.ttf
+          weight: 400
+        - asset: assets/queueless/fonts/NotoNaskhArabic-Bold.ttf
+          weight: 700

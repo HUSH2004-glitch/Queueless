@@ -1,0 +1,52 @@
+{
+  "brand": "Ceramic & Jade",
+  "personality": "Playful · tactile · welcoming",
+  "light": {
+    "canvas": "#E9E8E1",
+    "surface": "#F2F1EB",
+    "inset": "#E1E0D7",
+    "text": "#232B2B",
+    "muted": "#57615F",
+    "primary": "#06695F",
+    "onPrimary": "#FFFFFF",
+    "selected": "#CFDFD6",
+    "decorativeDetail": "#E78430",
+    "warning": "#89530B",
+    "success": "#07654F",
+    "danger": "#A42A24"
+  },
+  "dark": {
+    "canvas": "#22282B",
+    "surface": "#282F32",
+    "text": "#F0F2ED",
+    "muted": "#B2BCB9",
+    "primary": "#72D5BD",
+    "onPrimary": "#142923",
+    "selected": "#243F37",
+    "instrumentText": "#FFC67D",
+    "instrumentBackground": "#151918"
+  },
+  "simple": {
+    "canvas": "#FFFFFF",
+    "text": "#101010",
+    "muted": "#333333",
+    "boundary": "#555555",
+    "primary": "#075D53"
+  },
+  "type": {
+    "primary": "Inter",
+    "urdu": "Noto Naskh Arabic",
+    "regular": 400,
+    "bold": 700
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "minTargetDp": 48,
+  "simpleTargetDp": 56
+}

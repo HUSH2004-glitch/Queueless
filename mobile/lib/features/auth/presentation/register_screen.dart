@@ -12,6 +12,7 @@ import 'package:mobile/shared/widgets/neu_button.dart';
 import 'package:mobile/shared/widgets/neu_chip.dart';
 import 'package:mobile/shared/widgets/neu_surface.dart';
 import 'package:mobile/shared/widgets/neu_text_field.dart';
+import 'package:mobile/shared/widgets/brand_logo.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -28,6 +29,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _passwordController = TextEditingController();
   String _role = 'CUSTOMER';
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowAccessibilityOffer(context);
+    });
+  }
 
   @override
   void dispose() {
@@ -100,6 +109,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const BrandLogo(compact: true),
+                      const SizedBox(height: NeuSpacing.s24),
                       Text(
                         strings.registerTitle,
                         style: Theme.of(context).textTheme.headlineMedium,

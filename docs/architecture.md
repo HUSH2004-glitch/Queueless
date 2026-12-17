@@ -307,3 +307,15 @@ The owner analytics endpoint uses SQL aggregates over service records, ticket
 statuses, and feedback. Its interval is timezone-aware and half-open, and
 hourly buckets are UTC. Empty intervals return zeros and 24 empty hourly
 buckets rather than fabricated values.
+
+Reminder scheduling is v1 in-process. `notification_jobs` stores versioned
+reminders; queue mutations recalculate waiting-ticket ETAs, increment
+`tickets.schedule_version`, cancel stale PENDING jobs, and insert new jobs
+using a unique `ticket:type:minutes:version` key. The FastAPI lifespan starts a
+30-second worker that claims due rows with `FOR UPDATE SKIP LOCKED`, checks the
+ticket is still WAITING and the version still matches, then writes the normal
+in-app notification and publishes it to the user WebSocket. Delivery retries
+three times with backoff and then records FAILED. Terminal tickets are never
+delivered. This is not push notification delivery: reminders reach the user
+only while the app is open and connected. Celery can later call the same
+`process_due_notification_jobs` function; FCM remains v2-4.

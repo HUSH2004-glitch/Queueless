@@ -48,11 +48,21 @@ def register_user(db: Session, request: RegisterRequest) -> User:
 def authenticate_user(db: Session, email: str, password: str) -> tuple[User, str]:
     """Verify credentials and issue a token, using one error for bad logins."""
     user = db.scalar(select(User).where(User.email == email.strip().lower()))
-    if (
-        user is None
-        or not user.is_active
-        or not verify_password(password, user.password_hash)
-    ):
+    if user is None or not verify_password(password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    if user.suspended_at is not None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail={
+                "code": "ACCOUNT_SUSPENDED",
+                "message": "This account is suspended",
+            },
+        )
+    if not user.is_active:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",

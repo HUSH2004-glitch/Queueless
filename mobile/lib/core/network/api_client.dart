@@ -23,9 +23,15 @@ class ApiClient {
 
   final Dio _dio;
 
-  Future<Map<String, dynamic>> get(String path) async {
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, Object?>? queryParameters,
+  }) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(path);
+      final response = await _dio.get<Map<String, dynamic>>(
+        path,
+        queryParameters: queryParameters,
+      );
       return _requireObject(response.data);
     } on DioException catch (error) {
       throw ApiException.fromDio(error);

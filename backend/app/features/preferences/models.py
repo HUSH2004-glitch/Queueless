@@ -4,10 +4,12 @@ from decimal import Decimal
 import uuid
 
 from sqlalchemy import (
+    ARRAY,
     Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Integer,
     Numeric,
     String,
     func,
@@ -88,6 +90,12 @@ class UserPreferences(Base):
         nullable=False,
         default="off",
         server_default=text("'off'"),
+    )
+    reminder_minutes: Mapped[list[int]] = mapped_column(
+        ARRAY(Integer), nullable=False, default=lambda: [60, 30], server_default=text("'{60,30}'")
+    )
+    reminders_enabled: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("true")
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),

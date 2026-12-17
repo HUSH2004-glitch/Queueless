@@ -14,8 +14,15 @@ class LanguageController extends AsyncNotifier<Locale> {
   @override
   Future<Locale> build() async {
     final preferences = await SharedPreferences.getInstance();
-    return _serverLocale ??
-        Locale(preferences.getString('languageCode') ?? 'en');
+    if (_serverLocale != null) return _serverLocale!;
+    final stored = preferences.getString('languageCode');
+    if (stored != null && const ['en', 'ur'].contains(stored)) {
+      return Locale(stored);
+    }
+    final device = WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    final initial = const ['en', 'ur'].contains(device) ? device : 'en';
+    await preferences.setString('languageCode', initial);
+    return Locale(initial);
   }
 
   Future<void> setLocale(Locale locale, {required bool updateProfile}) async {
@@ -33,7 +40,9 @@ class LanguageController extends AsyncNotifier<Locale> {
   }
 
   void syncFromServer(String languageCode) {
-    final locale = Locale(languageCode);
+    final locale = Locale(
+      const ['en', 'ur'].contains(languageCode) ? languageCode : 'en',
+    );
     _serverLocale = locale;
     state = AsyncData(locale);
   }
