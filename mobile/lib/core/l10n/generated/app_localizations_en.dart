@@ -419,6 +419,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ownerQueueTitle => 'Queue dashboard';
 
   @override
+  String get ownerCounterTitle => 'Counter';
+
+  @override
+  String ownerCounterSubtitle(String business) {
+    return '$business · live queue';
+  }
+
+  @override
+  String get activeTickets => 'Active tickets';
+
+  @override
+  String get queueOptions => 'Queue options';
+
+  @override
+  String get callNextDisabledReason =>
+      'Finish or move the current ticket before calling the next customer.';
+
+  @override
   String get businessProfileTitle => 'Business profile';
 
   @override

@@ -17,11 +17,13 @@ class NeuAppBar extends ConsumerWidget implements PreferredSizeWidget {
   const NeuAppBar({
     this.showBackButton = false,
     this.onAccessibilityPressed,
+    this.actions = const [],
     super.key,
   });
 
   final bool showBackButton;
   final VoidCallback? onAccessibilityPressed;
+  final List<Widget> actions;
 
   @override
   Size get preferredSize => const Size.fromHeight(68);
@@ -82,25 +84,31 @@ class NeuAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   tooltip: strings.accessibilitySettings,
                   onPressed: onAccessibilityPressed,
                 ),
-              LanguageChip(
-                currentLanguageCode: language,
-                onPressed: () async {
-                  final target = language == 'ur'
-                      ? const Locale('en')
-                      : const Locale('ur');
-                  final authenticated =
-                      ref.read(authProvider).asData?.value != null;
-                  try {
-                    await ref
-                        .read(languageProvider.notifier)
-                        .setLocale(target, updateProfile: authenticated);
-                  } on ApiException {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(strings.languageUpdateFailed)),
-                    );
-                  }
-                },
+              ...actions,
+              Tooltip(
+                message: language == 'ur'
+                    ? strings.switchToEnglish
+                    : strings.switchToUrdu,
+                child: LanguageChip(
+                  currentLanguageCode: language,
+                  onPressed: () async {
+                    final target = language == 'ur'
+                        ? const Locale('en')
+                        : const Locale('ur');
+                    final authenticated =
+                        ref.read(authProvider).asData?.value != null;
+                    try {
+                      await ref
+                          .read(languageProvider.notifier)
+                          .setLocale(target, updateProfile: authenticated);
+                    } on ApiException {
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(strings.languageUpdateFailed)),
+                      );
+                    }
+                  },
+                ),
               ),
               const SizedBox(width: NeuSpacing.s8),
               ThemeSwitch(

@@ -7,9 +7,14 @@ import 'package:mobile/features/business_profile/data/owner_business.dart';
 import 'package:mobile/features/queue_management/application/queue_management_provider.dart';
 import 'package:mobile/features/queue_management/data/queue_dashboard.dart';
 import 'package:mobile/features/ticket/data/ticket.dart';
+import 'package:mobile/core/theme/neumorphism.dart';
+import 'package:mobile/core/theme/tokens.dart';
 import 'package:mobile/shared/widgets/error_state.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
+import 'package:mobile/shared/widgets/neu_surface.dart';
 import 'package:mobile/shared/widgets/queue_connection_indicator.dart';
+import 'package:mobile/shared/widgets/status_dot.dart';
 
 class QueueManagementScreen extends ConsumerStatefulWidget {
   const QueueManagementScreen({required this.business, super.key});
@@ -60,7 +65,11 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
     AsyncValue<List<ManagedService>> services,
   ) {
     final width = MediaQuery.sizeOf(context).width;
-    final buttonWidth = ((width - 56) / 2).clamp(140.0, 220.0);
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final oneColumn = width < 500 || largeText;
+    final buttonWidth = oneColumn
+        ? (width - 32).clamp(200.0, 520.0)
+        : ((width - 56) / 2).clamp(140.0, 220.0);
     final activeServices =
         services.asData?.value
             .where((service) => service.isActive)
@@ -96,84 +105,143 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         children: [
           QueueConnectionIndicator(queueId: dashboard.queueId),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      widget.business.name,
+          NeuSurface(
+            padding: const EdgeInsets.all(NeuSpacing.s16),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final title = Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      strings.ownerCounterTitle,
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: NeuSpacing.s4),
+                    Text(
+                      strings.ownerCounterSubtitle(widget.business.name),
+                      style: Theme.of(context).textTheme.bodyLarge
+                          ?.copyWith(color: QueuelessTokens.of(context).muted),
+                    ),
+                  ],
+                );
+                final status = Semantics(
+                  container: true,
+                  excludeSemantics: true,
+                  label: strings.queueStatusSemantics(
+                    _queueLabel(strings, dashboard.status),
+                  ),
+                  child: NeuSurface(
+                    key: const Key('queue-status'),
+                    variant: NeuSurfaceVariant.flat,
+                    borderRadius: NeuRadii.pill,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: NeuSpacing.s12,
+                      vertical: NeuSpacing.s8,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        StatusDot(
+                          tone: dashboard.status == 'OPEN'
+                              ? StatusDotTone.success
+                              : dashboard.status == 'PAUSED'
+                              ? StatusDotTone.warning
+                              : StatusDotTone.muted,
+                        ),
+                        const SizedBox(width: NeuSpacing.s8),
+                        Text(_queueLabel(strings, dashboard.status)),
+                      ],
+                    ),
+                  ),
+                );
+                if (constraints.maxWidth < 420) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      title,
+                      const SizedBox(height: NeuSpacing.s12),
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: status,
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: title),
+                    status,
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: NeuSpacing.s16),
+          NeuSurface(
+            variant: NeuSurfaceVariant.inset,
+            padding: const EdgeInsets.all(NeuSpacing.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  dashboard.nowServing?.status == 'CALLED'
+                      ? strings.calledAtCounter
+                      : strings.nowServingTitle,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 8),
+                if (dashboard.nowServing == null)
+                  Text(strings.noActiveTicket)
+                else
+                  _counterTicket(strings, dashboard.nowServing!),
+              ],
+            ),
+          ),
+          const SizedBox(height: NeuSpacing.s16),
+          Row(
+            children: [
+              Expanded(
+                child: _statBlock(
+                  strings.waitingCount(dashboard.waitingCount),
+                  dashboard.waitingCount,
+                ),
+              ),
+              const SizedBox(width: NeuSpacing.s12),
+              Expanded(
+                child: _statBlock(strings.activeTickets, dashboard.totalCount),
+              ),
+            ],
+          ),
+          const SizedBox(height: NeuSpacing.s16),
+          NeuSurface(
+            padding: const EdgeInsets.all(NeuSpacing.s16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  runSpacing: NeuSpacing.s8,
+                  children: [
+                    Text(
+                      strings.nextUpTitle,
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                  ),
-                  Semantics(
-                    container: true,
-                    label: strings.queueStatusSemantics(
-                      _queueLabel(strings, dashboard.status),
+                    Text(
+                      strings.queueOptions,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: QueuelessTokens.of(context).accent),
                     ),
-                    child: ExcludeSemantics(
-                      child: Chip(
-                        key: const Key('queue-status'),
-                        label: Text(_queueLabel(strings, dashboard.status)),
-                        avatar: Icon(
-                          dashboard.status == 'OPEN'
-                              ? Icons.check_circle
-                              : dashboard.status == 'PAUSED'
-                              ? Icons.pause_circle
-                              : Icons.lock_outline,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+                const SizedBox(height: NeuSpacing.s8),
+                if (dashboard.nextUp == null)
+                  Text(strings.noWaitingTickets)
+                else
+                  _ticketSummary(strings, dashboard.nextUp!),
+              ],
             ),
           ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    dashboard.nowServing?.status == 'CALLED'
-                        ? strings.calledAtCounter
-                        : strings.nowServingTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  if (dashboard.nowServing == null)
-                    Text(strings.noActiveTicket)
-                  else
-                    _ticketSummary(strings, dashboard.nowServing!),
-                  const SizedBox(height: 12),
-                  Text(strings.waitingCount(dashboard.waitingCount)),
-                ],
-              ),
-            ),
-          ),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    strings.nextUpTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  if (dashboard.nextUp == null)
-                    Text(strings.noWaitingTickets)
-                  else
-                    _ticketSummary(strings, dashboard.nextUp!),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 8),
+          const SizedBox(height: NeuSpacing.s16),
           Text(
             strings.ownerQueueTitle,
             style: Theme.of(context).textTheme.titleMedium,
@@ -241,6 +309,9 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
                 label: strings.callNextAction,
                 width: buttonWidth,
                 enabled: canCallNext,
+                disabledReason: dashboard.nowServing != null
+                    ? strings.callNextDisabledReason
+                    : null,
                 onPressed: () => _runQueueAction(
                   strings,
                   dashboard,
@@ -266,6 +337,7 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
                 label: strings.completeAction,
                 width: buttonWidth,
                 enabled: servingTicket != null,
+                variant: NeuButtonVariant.cta,
                 onPressed: () => _confirmAndRun(
                   title: strings.completeConfirmTitle,
                   body: strings.completeConfirmBody,
@@ -328,15 +400,16 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
           ),
           const SizedBox(height: 8),
           if (dashboard.waitingList.isEmpty)
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(strings.noWaitingTickets),
-              ),
+            NeuSurface(
+              padding: const EdgeInsets.all(NeuSpacing.s16),
+              child: Text(strings.noWaitingTickets),
             )
           else
             for (final ticket in dashboard.waitingList)
-              Card(child: _ticketSummary(strings, ticket)),
+              NeuSurface(
+                padding: const EdgeInsets.all(NeuSpacing.s16),
+                child: _ticketSummary(strings, ticket),
+              ),
         ],
       ),
     );
@@ -349,13 +422,100 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
       container: true,
       label: strings.ticketSummarySemantics(title, status),
       child: ExcludeSemantics(
-        child: ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(child: Text('${ticket.sequenceNo}')),
-          title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-          subtitle: Text(status),
-          trailing: const Icon(Icons.chevron_right, size: 18),
+        child: Row(
+          children: [
+            NeuSurface(
+              variant: NeuSurfaceVariant.inset,
+              width: 64,
+              height: 64,
+              borderRadius: NeuRadii.button,
+              child: Center(
+                child: Text(
+                  '#${ticket.sequenceNo.toString().padLeft(2, '0')}',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontFamily: NeuFonts.mono,
+                    color: QueuelessTokens.of(context).accent,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: NeuSpacing.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: NeuSpacing.s4),
+                  Text(
+                    status,
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: QueuelessTokens.of(context).muted),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right, color: QueuelessTokens.of(context).muted),
+          ],
         ),
+      ),
+    );
+  }
+
+  Widget _counterTicket(AppLocalizations strings, QueueTicket ticket) {
+    final title = strings.ticketNumber(ticket.sequenceNo);
+    final status = _ticketStatusLabel(strings, ticket.status);
+    return Column(
+      children: [
+        const SizedBox(height: NeuSpacing.s8),
+        Text(
+          strings.nowServingCaps,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: QueuelessTokens.of(context).accent,
+            fontFamily: NeuFonts.mono,
+            letterSpacing: 1.1,
+          ),
+        ),
+        const SizedBox(height: NeuSpacing.s4),
+        Text(
+          title,
+          style: Theme.of(context).textTheme.displayLarge?.copyWith(
+            fontFamily: NeuFonts.mono,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: NeuSpacing.s4),
+        Text(ticket.walkinName ?? status),
+        const SizedBox(height: NeuSpacing.s12),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          runSpacing: NeuSpacing.s8,
+          children: [
+            Text(strings.nextCaps),
+            Text(strings.waitingCount(ticket.ahead)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _statBlock(String label, int value) {
+    return NeuSurface(
+      padding: const EdgeInsets.symmetric(
+        horizontal: NeuSpacing.s12,
+        vertical: NeuSpacing.s16,
+      ),
+      child: Column(
+        children: [
+          Text(
+            '$value',
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              fontFamily: NeuFonts.mono,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: NeuSpacing.s4),
+          Text(label, textAlign: TextAlign.center),
+        ],
       ),
     );
   }
@@ -366,22 +526,46 @@ class _QueueManagementScreenState extends ConsumerState<QueueManagementScreen> {
     required double width,
     required bool enabled,
     required VoidCallback onPressed,
+    NeuButtonVariant variant = NeuButtonVariant.secondary,
+    String? disabledReason,
   }) {
     return SizedBox(
       key: key,
       width: width,
-      child: Semantics(
-        button: true,
-        enabled: enabled && !_busy,
-        label: label,
-        child: ExcludeSemantics(
-          child: FilledButton(
+      child: Column(
+        children: [
+          NeuButton(
+            label: label,
+            icon: _actionIcon(label),
+            variant: variant,
             onPressed: enabled && !_busy ? onPressed : null,
-            child: Text(label, textAlign: TextAlign.center),
+            expand: true,
           ),
-        ),
+          if (!enabled && disabledReason != null) ...[
+            const SizedBox(height: NeuSpacing.s4),
+            Text(
+              disabledReason,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: QueuelessTokens.of(context).muted),
+            ),
+          ],
+        ],
       ),
     );
+  }
+
+  IconData _actionIcon(String label) {
+    final strings = AppLocalizations.of(context)!;
+    if (label == strings.pauseQueueAction) return Icons.pause;
+    if (label == strings.resumeQueueAction) return Icons.play_arrow;
+    if (label == strings.callNextAction) return Icons.arrow_forward;
+    if (label == strings.startServingAction) return Icons.play_circle_outline;
+    if (label == strings.completeAction) return Icons.check;
+    if (label == strings.noShowAction) return Icons.block;
+    if (label == strings.addWalkInAction) return Icons.add;
+    if (label == strings.closeQueueAction) return Icons.stop_circle_outlined;
+    return Icons.open_in_new;
   }
 
   Future<void> _runQueueAction(

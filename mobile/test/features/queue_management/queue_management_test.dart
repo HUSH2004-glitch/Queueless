@@ -10,6 +10,7 @@ import 'package:mobile/features/business_profile/data/owner_business.dart';
 import 'package:mobile/features/home/presentation/owner_shell.dart';
 import 'package:mobile/features/queue_management/application/queue_management_provider.dart';
 import 'package:mobile/features/queue_management/presentation/queue_management_screen.dart';
+import 'package:mobile/shared/widgets/neu_button.dart';
 
 import '../../core/network/fake_ws_socket.dart';
 import '../owner/fakes.dart';
@@ -74,11 +75,8 @@ void setPixel6Size(WidgetTester tester) {
 }
 
 bool buttonEnabled(WidgetTester tester, String key) {
-  final button = tester.widget<FilledButton>(
-    find.descendant(
-      of: find.byKey(Key(key)),
-      matching: find.byType(FilledButton),
-    ),
+  final button = tester.widget<NeuButton>(
+    find.descendant(of: find.byKey(Key(key)), matching: find.byType(NeuButton)),
   );
   return button.onPressed != null;
 }
@@ -123,7 +121,7 @@ void main() {
     final callNext = tester.getSize(
       find.descendant(
         of: find.byKey(const Key('queue-call-next')),
-        matching: find.byType(FilledButton),
+        matching: find.byType(NeuButton),
       ),
     );
     expect(callNext.height, greaterThanOrEqualTo(56));

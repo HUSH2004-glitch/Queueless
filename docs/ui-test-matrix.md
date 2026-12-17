@@ -57,6 +57,17 @@ remain pending their Flutter implementation phase.
 
 ## Admin console
 
+## Phase 3 owner dashboard and platform branding
+
+| Feature | Scenario | Expected result | Test/status |
+|---|---|---|---|
+| Owner dashboard | Closed, open, paused, called, and serving states | Only backend-supported actions are enabled; current/next/waiting values are real and state labels are localized | `mobile/test/features/queue_management/queue_management_test.dart` — passed |
+| Owner dashboard | Close, complete, and no-show confirmations | Destructive mutations require confirmation before the repository call | `mobile/test/features/queue_management/queue_management_test.dart` — passed |
+| Owner dashboard | Call-next blocked reason and empty waitlist | Disabled state explains the blocking current ticket; empty state is useful and contains no fake customer | `mobile/test/features/queue_management/queue_management_test.dart` — passed |
+| Owner dashboard | Walk-in validation, WebSocket reconnect, Urdu RTL, 200% text | Walk-in remains validated, reconnect banner renders, RTL labels work, and the responsive layout has no overflow | `mobile/test/features/queue_management/queue_management_test.dart` — passed |
+| Owner shell | Queue/business navigation and shared branded app bar | Existing owner routes remain reachable with language, theme, accessibility, help/reports, and sign-out controls | `mobile/test/features/queue_management/queue_management_test.dart` — passed |
+| Platform branding | Android launcher/splash and Web favicon/PWA metadata | Ceramic & Jade assets are wired into existing platform paths without changing app identity or adding notification behavior | Web build passed; Android debug build blocked by missing NDK `28.2.13676358` — see `docs/ui-redesign-progress.md` |
+
 | Layer | Scenario | Expected result | Test/status |
 |---|---|---|---|
 | Router | Customer navigates to `/admin` | Redirects to customer home; backend admin endpoints return 403 for non-admins | Guard implemented; focused test pending |

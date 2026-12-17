@@ -417,6 +417,24 @@ class AppLocalizationsUr extends AppLocalizations {
   String get ownerQueueTitle => 'قطار کا ڈیش بورڈ';
 
   @override
+  String get ownerCounterTitle => 'کاؤنٹر';
+
+  @override
+  String ownerCounterSubtitle(String business) {
+    return '$business · براہِ راست قطار';
+  }
+
+  @override
+  String get activeTickets => 'فعال ٹکٹ';
+
+  @override
+  String get queueOptions => 'قطار کے اختیارات';
+
+  @override
+  String get callNextDisabledReason =>
+      'اگلے صارف کو بلانے سے پہلے موجودہ ٹکٹ مکمل کریں یا آگے بڑھائیں۔';
+
+  @override
   String get businessProfileTitle => 'کاروباری پروفائل';
 
   @override

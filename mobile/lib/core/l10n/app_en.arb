@@ -192,6 +192,18 @@
   "ownerQueueTab": "Queue",
   "ownerBusinessTab": "Business",
   "ownerQueueTitle": "Queue dashboard",
+  "ownerCounterTitle": "Counter",
+  "ownerCounterSubtitle": "{business} · live queue",
+  "@ownerCounterSubtitle": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "activeTickets": "Active tickets",
+  "queueOptions": "Queue options",
+  "callNextDisabledReason": "Finish or move the current ticket before calling the next customer.",
   "businessProfileTitle": "Business profile",
   "businessCreateTitle": "Set up your business",
   "businessEditTitle": "Edit business",

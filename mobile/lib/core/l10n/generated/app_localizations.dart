@@ -848,6 +848,36 @@ abstract class AppLocalizations {
   /// **'Queue dashboard'**
   String get ownerQueueTitle;
 
+  /// No description provided for @ownerCounterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter'**
+  String get ownerCounterTitle;
+
+  /// No description provided for @ownerCounterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} · live queue'**
+  String ownerCounterSubtitle(String business);
+
+  /// No description provided for @activeTickets.
+  ///
+  /// In en, this message translates to:
+  /// **'Active tickets'**
+  String get activeTickets;
+
+  /// No description provided for @queueOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Queue options'**
+  String get queueOptions;
+
+  /// No description provided for @callNextDisabledReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish or move the current ticket before calling the next customer.'**
+  String get callNextDisabledReason;
+
   /// No description provided for @businessProfileTitle.
   ///
   /// In en, this message translates to:

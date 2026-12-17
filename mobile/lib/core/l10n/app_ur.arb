@@ -192,6 +192,18 @@
   "ownerQueueTab": "قطار",
   "ownerBusinessTab": "کاروبار",
   "ownerQueueTitle": "قطار کا ڈیش بورڈ",
+  "ownerCounterTitle": "کاؤنٹر",
+  "ownerCounterSubtitle": "{business} · براہِ راست قطار",
+  "@ownerCounterSubtitle": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "activeTickets": "فعال ٹکٹ",
+  "queueOptions": "قطار کے اختیارات",
+  "callNextDisabledReason": "اگلے صارف کو بلانے سے پہلے موجودہ ٹکٹ مکمل کریں یا آگے بڑھائیں۔",
   "businessProfileTitle": "کاروباری پروفائل",
   "businessCreateTitle": "اپنا کاروبار ترتیب دیں",
   "businessEditTitle": "کاروبار میں ترمیم",

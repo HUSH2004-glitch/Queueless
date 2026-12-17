@@ -49,12 +49,13 @@ CUSTOMER, BUSINESS_OWNER, STAFF, ADMIN (seeded manually).
 - Accessibility follow-up: Simple mode now persists locally before login and syncs after login, is reachable from auth/customer/owner/admin entry points, offers first launch guidance, enforces 56dp targets and 1.3x minimum scale, replaces the ticket dial with plain position/ETA text, and stops/deduplicates TTS announcements. Minimal gallery goldens were refreshed.
 - Phase 1 UI redesign checkpoint: selected `01_Ceramic_Jade` + `01_Ceramic_Jade_Playful`, wired the real runtime logo into shared/auth UI, reconciled Ceramic & Jade Light/Dark/Simple tokens, restored tracked test fonts required by golden loading, and verified 71 Flutter tests plus a successful web build. Details and unverified manual checks are in `docs/ui-redesign-progress.md`.
 - Phase 2 UI redesign checkpoint: reused the Ceramic & Jade primitives for customer Discovery and Live Ticket, added localized result metadata/category semantics, real position/ETA presentation, preference-driven reminder visibility, and ETA guidance/help while preserving the existing WebSocket and ticket lifecycle behavior. Full Flutter verification reports 72 passed and the web build succeeds; details and manual-review limits are in `docs/ui-redesign-progress.md`.
+- Phase 3 UI redesign checkpoint: restyled the live owner queue dashboard with shared Ceramic & Jade primitives, responsive 200% text reflow, state-driven real actions, and localized HCI guidance; merged selected Android launcher/splash and Web favicon/PWA branding into existing platform paths. Full Flutter verification reports 72 passed and Web build succeeds; Android debug packaging is blocked by missing NDK `28.2.13676358`. Details are in `docs/ui-redesign-progress.md` and `docs/heuristic-evaluation.md`.
 
 ## 5. In progress
 Admin console foundation and v1 in-process reminder scheduling are implemented. Reminder jobs, schedule versions, preference validation, queue rescheduling, SKIP LOCKED worker retries, Flutter settings, and ticket reminder state are present. Admin report inbox/detail, announcements, notification bell data, focused Flutter reminder tests, and manual visual comparison remain.
 
 ## 6. Not implemented
-Flutter notification bell/inbox/toast/voice, feedback sheet, analytics cards/charts and their widget tests; owner dashboard/business restyle, manual browser review, deployment, and v2 Redis/Celery/Docker/FCM.
+Flutter notification bell/inbox/toast/voice, feedback sheet, analytics cards/charts and their widget tests; manual Android/browser review, deployment, and v2 Redis/Celery/Docker/FCM.
 
 ## 7. Known bugs / issues
 No known functional bugs. The existing Starlette/httpx TestClient deprecation warning remains. `flutter analyze` reports no issues (`No issues found!`).
@@ -72,11 +73,11 @@ backend/.env (never committed): DATABASE_URL, JWT_SECRET, ENV, CORS_ORIGINS. Tes
 docs/dev-guide.md Part 1–4.
 
 ## 12. Current phase
-Phase 2 Ceramic & Jade customer Discovery/Live Ticket checkpoint is complete. The focused Discovery/Ticket suite reports 15 passed; the auth/l10n/theme/shared regression set reports 25 passed; the full Flutter suite reports 72 passed; and the web build completed. `flutter analyze` reports no errors but exits with 40 existing warnings/info. See `docs/ui-redesign-progress.md` for the exact evidence and manual-review limits.
+Phase 3 Ceramic & Jade owner/platform HCI checkpoint is complete. The focused owner/customer/auth/theme/shared suite reports 51 passed; the full Flutter suite reports 72 passed; the Web build completed; and Android debug packaging is blocked because the configured NDK `28.2.13676358` is unavailable. `flutter analyze` reports no errors but exits with 40 existing warnings/info. See `docs/ui-redesign-progress.md` for exact evidence and manual-review limits.
 
 ## 13. EXACT NEXT TASK
-1. Owner reviews and stages the Phase 2 diff, then creates the checkpoint commit.
-2. After that checkpoint, start Phase 3 only: Ceramic & Jade owner/platform surfaces.
+1. Owner reviews and stages the Phase 3 diff, installs NDK `28.2.13676358` if Android verification is required, then creates the checkpoint commit.
+2. After that checkpoint, owner decides the next product phase; do not begin it automatically.
 
 ## 14. Notes
 - UTC in DB; UI shows Asia/Karachi.

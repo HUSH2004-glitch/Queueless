@@ -10,8 +10,9 @@ import 'package:mobile/features/business_profile/application/business_profile_pr
 import 'package:mobile/features/business_profile/presentation/business_profile_screen.dart';
 import 'package:mobile/features/queue_management/presentation/queue_management_screen.dart';
 import 'package:mobile/shared/widgets/error_state.dart';
-import 'package:mobile/shared/widgets/language_switcher.dart';
 import 'package:mobile/shared/widgets/loading_state.dart';
+import 'package:mobile/shared/widgets/neu_app_bar.dart';
+import 'package:mobile/shared/widgets/neu_icon_button.dart';
 
 class OwnerShell extends ConsumerStatefulWidget {
   const OwnerShell({super.key});
@@ -28,27 +29,16 @@ class _OwnerShellState extends ConsumerState<OwnerShell> {
     final strings = AppLocalizations.of(context)!;
     final business = ref.watch(ownedBusinessProvider);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _selectedIndex == 0
-              ? strings.ownerQueueTitle
-              : strings.businessProfileTitle,
-        ),
+      appBar: NeuAppBar(
+        onAccessibilityPressed: () => openAccessibilitySettings(context),
         actions: [
-          const LanguageSwitcher(),
-          IconButton(
+          NeuIconButton(
             key: const Key('ownerHelpAndReportsButton'),
             tooltip: strings.helpAndReports,
             onPressed: () => context.push(reportsPath),
-            icon: const Icon(Icons.support_agent_rounded),
+            icon: Icons.support_agent_rounded,
           ),
-          IconButton(
-            key: const Key('owner-accessibility-settings'),
-            tooltip: strings.accessibilitySettings,
-            onPressed: () => openAccessibilitySettings(context),
-            icon: const Icon(Icons.accessibility_new),
-          ),
-          IconButton(
+          NeuIconButton(
             tooltip: strings.logout,
             onPressed: () async {
               try {
@@ -60,7 +50,7 @@ class _OwnerShellState extends ConsumerState<OwnerShell> {
                 );
               }
             },
-            icon: const Icon(Icons.logout),
+            icon: Icons.logout,
           ),
         ],
       ),

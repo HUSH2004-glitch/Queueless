@@ -89,3 +89,51 @@ No Phase 3 work was started.
 Owner reviews the Phase 2 diff and stages/commits approved files. After that checkpoint, start Phase 3 only: owner/platform surfaces using the matching Ceramic & Jade references.
 
 Suggested commit: `feat(ui): redesign discovery and live customer ticket`
+
+## Phase 3 checkpoint — PASS with Android packaging blocked by environment
+
+**Selected pair:** `01_Ceramic_Jade` UI direction + `01_Ceramic_Jade_Playful` branding package.
+
+### Scope completed
+
+- Inspected the owner queue data model, provider, WebSocket invalidation path, role shell, business/service routes, platform files, and existing owner tests before editing.
+- Restyled the owner queue dashboard with shared Ceramic & Jade primitives: branded counter header, state dot/status surface, recessed current-ticket display, real waiting/active counts, next-in-line card, icon-and-label action controls, amber Complete CTA, useful empty state, and localized disabled Call-next reason.
+- Preserved all existing queue mutations, confirmation dialogs, walk-in validation, backend authorization, reconnect behavior, business tab, help/reports route, accessibility settings, language switching, and sign-out. No backend, schema, endpoint, or migration changes were made.
+- Added responsive one-column action reflow for narrow screens and large text; the owner 200% text test remains overflow-free.
+- Added Ceramic & Jade Android launcher/adaptive resources and light/dark native splash backgrounds using the existing Flutter Android resource structure. Unused notification status-icon assets were not wired into runtime behavior.
+- Merged selected Ceramic & Jade Web favicon, Apple touch icon, PWA icon set, Safari mask icon, title, description, theme color, and manifest metadata without replacing Flutter bootstrap/base-href behavior.
+- Added the evidence-based heuristic review in `docs/heuristic-evaluation.md`.
+
+### References inspected
+
+- `docs/design/prompts/00_START_HERE.md`
+- `docs/design/prompts/03_Phase3_Owner_Platform_HCI_Verification.md`
+- `docs/design/branding/01_Ceramic_Jade_Playful/Brand_Board.png`
+- `docs/design/QueueLess_UI_Kit/QueueLess_UI_Kit/screens/01_Ceramic_Jade/{light,dark,simple}/05_owner.png`
+- `docs/design/branding/01_Ceramic_Jade_Playful/platform/android/res/`
+- `docs/design/branding/01_Ceramic_Jade_Playful/splash/`
+- `docs/design/branding/01_Ceramic_Jade_Playful/web/`
+
+### Verification
+
+| Command | Result |
+|---|---|
+| `dart format` on touched Dart files | PASS |
+| Focused owner/customer/auth/theme/shared suite | PASS — 51 tests |
+| `flutter test` | PASS — 72 tests |
+| `flutter build web --dart-define=API_BASE_URL=http://127.0.0.1:8000/api/v1` | PASS — web build completed in 108.9s; 3 third-party `flutter_tts` Wasm dry-run findings remain |
+| `flutter analyze` | No errors; exit 1 with 40 existing warnings/info after the Phase 3 unused-variable fix |
+| `flutter build apk --debug` | NOT RUN to completion — Gradle failed after 534.5s because Android SDK could not install NDK `28.2.13676358` (`Package ndk not found`) |
+| `git diff --check` | PASS |
+
+### Visual review and remaining risks
+
+The brand board and all three owner reference images were visually inspected before implementation. Source-level styling follows the selected Ceramic & Jade hierarchy and platform assets are wired to the existing Android/Web paths. A running Android device, Chrome screenshot comparison, launcher crop, and native splash visual check were **not performed**. The Android build blocker is environment/toolchain-related and should be resolved by installing the configured NDK before device verification. Business profile still contains some legacy Material controls and remains a follow-up outside this Phase 3 owner queue target. No participant usability study or accessibility conformance claim is made.
+
+No Phase 4 work was started.
+
+### Exact next task
+
+Owner reviews the Phase 3 diff, installs Android NDK `28.2.13676358` if device verification is required, stages and commits approved files, then decides the next product phase.
+
+Suggested commit: `feat(ui): complete owner dashboard and QueueLess platform branding`
